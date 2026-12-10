@@ -1,8 +1,20 @@
-node_modules/
-back/node_modules/
-back/data/*.json
-back/data/*.tmp
-back/data/documents/*
-!back/data/.gitkeep
-!back/data/documents/.gitkeep
+# Système / éditeurs
 .DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Fichiers locaux et secrets (ne jamais versionner de vraies clés)
+.env
+*.local.php
+LabConnect/config/config.local.php
+
+# Journaux et fichiers temporaires
+*.log
+tmp/
+*.tmp
+
+# Archives de livraison
+*.zip
