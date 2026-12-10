@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LabConnect : trouvez un laboratoire d’analyses médicales près de chez vous et prenez rendez-vous en ligne, avec ou sans prélèvement à domicile.">
+  <meta name="author" content="LabConnect">
+  <meta name="theme-color" content="#4A1E56">
+  <title>Accueil – LabConnect | Analyses médicales et rendez-vous en ligne</title>
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <!-- Vendor styles -->
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/animate.css">
+  <link rel="stylesheet" href="css/owl.carousel.css">
+  <link rel="stylesheet" href="css/owl.theme.default.min.css">
+
+  <!-- Template + theme -->
+  <link rel="stylesheet" href="css/tooplate-style.css">
+  <link rel="stylesheet" href="css/labconnect.css">
+
+  <!-- Keep the page usable if JavaScript is disabled -->
+  <noscript><style>.preloader { display: none; }</style></noscript>
+</head>
+<body id="top" data-spy="scroll" data-target="#navbar-collapse" data-offset="50">
+
+  <!-- ========== PRELOADER ========== -->
+  <section class="preloader" aria-hidden="true">
+    <div class="spinner"></div>
+  </section>
+
+  <!-- ========== TOP BAR ========== -->
+  <header>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 col-sm-5">
+          <p>Vos analyses médicales, simplifiées.</p>
+        </div>
+        <div class="col-md-8 col-sm-7 text-align-right">
+          <span class="phone-icon"><i class="fa fa-phone" aria-hidden="true"></i> +216 70 000 000</span>
+          <span class="date-icon"><i class="fa fa-calendar-plus-o" aria-hidden="true"></i> Lun – Sam : 7h30 – 18h</span>
+          <span class="email-icon"><i class="fa fa-envelope-o" aria-hidden="true"></i> <a href="mailto:contact@labconnect.tn">contact@labconnect.tn</a></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== NAVIGATION ========== -->
+  <nav class="navbar navbar-default navbar-static-top" aria-label="Navigation principale">
+    <div class="container">
+      <div class="navbar-header">
+        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Ouvrir le menu">
+          <span class="icon icon-bar"></span>
+          <span class="icon icon-bar"></span>
+          <span class="icon icon-bar"></span>
+        </button>
+        <a href="index.html" class="navbar-brand">
+          <img src="images/logo.png" alt="Logo LabConnect">
+          Lab<span>Connect</span>
+        </a>
+      </div>
+      <div class="collapse navbar-collapse" id="navbar-collapse">
+        <ul class="nav navbar-nav navbar-right">
+          <li><a href="#top" class="smoothScroll">Accueil</a></li>
+          <li><a href="laboratoires.html">Laboratoires</a></li>
+          <li><a href="analyses.html">Analyses</a></li>
+          <li><a href="#service" class="smoothScroll">Services</a></li>
+          <li><a href="conseil.html">Conseils</a></li>
+          <li id="nav-auth-guest"><a href="connexion.html"><i class="fa fa-sign-in" aria-hidden="true"></i> Connexion</a></li>
+          <li id="nav-auth-user" class="nav-user-item" style="display:none;"><a href="compte.html" class="nav-user-label"><i class="fa fa-user-circle-o" aria-hidden="true"></i> <span id="nav-user-name"></span></a></li>
+          <li id="nav-auth-admin" style="display:none;"><a href="/admin/"><i class="fa fa-tachometer" aria-hidden="true"></i> Backoffice</a></li>
+          <li id="nav-auth-logout" style="display:none;"><a href="#" id="front-logout-btn"><i class="fa fa-sign-out" aria-hidden="true"></i> Déconnexion</a></li>
+          <li class="appointment-btn"><a href="rendez-vous.html">Prendre rendez-vous</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO / SLIDER ========== -->
+  <section id="home" class="slider" aria-label="Présentation de LabConnect">
+    <div class="container">
+      <div class="row">
+        <div class="owl-carousel owl-theme">
+
+          <!-- Slide 1 -->
+          <div class="item item-first">
+            <div class="caption">
+              <div class="col-md-offset-1 col-md-10">
+                <h3>Bienvenue sur LabConnect</h3>
+                <h1>Trouvez le laboratoire d’analyses le plus proche de chez vous</h1>
+                <a href="#team" class="section-btn btn btn-default smoothScroll">Trouver un laboratoire</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="item item-second">
+            <div class="caption">
+              <div class="col-md-offset-1 col-md-10">
+                <h3>Réservation en ligne</h3>
+                <h1>Prenez rendez-vous en quelques clics, sans file d’attente</h1>
+                <a href="#appointment" class="section-btn btn btn-default btn-gray smoothScroll">Prendre rendez-vous</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="item item-third">
+            <div class="caption">
+              <div class="col-md-offset-1 col-md-10">
+                <h3>Prélèvement à domicile</h3>
+                <h1>Vos analyses médicales, là où vous êtes</h1>
+                <a href="#service" class="section-btn btn btn-default btn-blue smoothScroll">Découvrir nos services</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ABOUT ========== -->
+  <section id="about">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 col-sm-6">
+          <div class="about-info">
+            <h2 class="wow fadeInUp" data-wow-delay="0.6s">À propos de LabConnect</h2>
+            <div class="wow fadeInUp" data-wow-delay="0.8s">
+              <p>LabConnect est une plateforme qui rapproche les patients et les laboratoires d’analyses médicales. Plus besoin d’appeler plusieurs laboratoires ni de patienter sur place : vous choisissez, vous réservez, c’est tout.</p>
+              <p>Notre objectif est de rendre vos analyses plus simples, plus rapides et plus accessibles, partout en Tunisie.</p>
+            </div>
+            <div class="objectifs wow fadeInUp" data-wow-delay="1s">
+              <div class="objectif">
+                <i class="fa fa-database" aria-hidden="true"></i>
+                <div>
+                  <h5>Tout au même endroit</h5>
+                  <p>Les laboratoires partenaires, leurs adresses et leurs horaires réunis sur une seule plateforme.</p>
+                </div>
+              </div>
+              <div class="objectif">
+                <i class="fa fa-bolt" aria-hidden="true"></i>
+                <div>
+                  <h5>Rapide et simple</h5>
+                  <p>Un rendez-vous réservé en moins d’une minute, sans file d’attente le jour J.</p>
+                </div>
+              </div>
+              <div class="objectif">
+                <i class="fa fa-comments-o" aria-hidden="true"></i>
+                <div>
+                  <h5>Conseils et accompagnement</h5>
+                  <p>Des conseils pratiques pour bien préparer vos analyses et vous sentir en confiance.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-sm-6">
+          <img src="images/logo.png" class="img-responsive about-logo wow fadeInUp" data-wow-delay="0.8s" alt="LabConnect">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SERVICES ========== -->
+  <section id="service">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12 col-sm-12">
+          <div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+            <h2>Nos services</h2>
+            <p class="section-sub">Une plateforme pensée pour simplifier tout votre parcours d’analyses médicales.</p>
+          </div>
+        </div>
+
+        <!-- Service 1 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.2s">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <h4>Recherche de laboratoires</h4>
+            <p>Trouvez rapidement un laboratoire partenaire selon sa ville, son adresse et ses horaires d’ouverture.</p>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.4s">
+            <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+            <h4>Rendez-vous en ligne</h4>
+            <p>Choisissez la date, le laboratoire et le type d’examen, puis réservez en quelques clics.</p>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.6s">
+            <i class="fa fa-user-circle-o" aria-hidden="true"></i>
+            <h4>Espace patient</h4>
+            <p>Créez votre compte pour réserver facilement et retrouver vos informations à chaque visite.</p>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.2s">
+            <i class="fa fa-bell-o" aria-hidden="true"></i>
+            <h4>Confirmation du rendez-vous</h4>
+            <p>Votre demande est traitée par le laboratoire, qui confirme votre rendez-vous.</p>
+          </div>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.4s">
+            <i class="fa fa-home" aria-hidden="true"></i>
+            <h4>Prélèvement à domicile</h4>
+            <p>Vous ne pouvez pas vous déplacer ? Demandez un prélèvement chez vous au moment de la réservation.</p>
+          </div>
+        </div>
+
+        <!-- Service 6 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="service-thumb wow fadeInUp" data-wow-delay="0.6s">
+            <i class="fa fa-commenting-o" aria-hidden="true"></i>
+            <h4>Conseils santé</h4>
+            <p>Des conseils clairs pour préparer vos analyses : jeûne, ordonnance, documents à apporter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LABORATOIRES ========== -->
+  <section id="team">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12 col-sm-12">
+          <div class="about-info">
+            <h2 class="wow fadeInUp" data-wow-delay="0.1s">Nos laboratoires partenaires</h2>
+          </div>
+        </div>
+
+        <!-- Laboratoire 1 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="lab-thumb wow fadeInUp" data-wow-delay="0.2s">
+            <img src="images/lab-1.jpg" alt="Illustration – Laboratoire Carthage Biologie" loading="lazy">
+            <div class="lab-info">
+              <h3>Laboratoire Carthage Biologie</h3>
+              <span class="lab-ville">Tunis</span>
+              <ul>
+                <li><i class="fa fa-map-marker" aria-hidden="true"></i> Rue du Lac Léman, Les Berges du Lac</li>
+                <li><i class="fa fa-phone" aria-hidden="true"></i> +216 71 000 001</li>
+                <li><i class="fa fa-clock-o" aria-hidden="true"></i> Lun – Ven : 7h – 17h</li>
+              </ul>
+              <a href="#appointment" class="btn-lab smoothScroll">Réserver</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Laboratoire 2 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="lab-thumb wow fadeInUp" data-wow-delay="0.4s">
+            <img src="images/lab-2.jpg" alt="Illustration – Laboratoire Médina Analyses" loading="lazy">
+            <div class="lab-info">
+              <h3>Laboratoire Médina Analyses</h3>
+              <span class="lab-ville">Sousse</span>
+              <ul>
+                <li><i class="fa fa-map-marker" aria-hidden="true"></i> Avenue Habib Bourguiba</li>
+                <li><i class="fa fa-phone" aria-hidden="true"></i> +216 73 000 002</li>
+                <li><i class="fa fa-clock-o" aria-hidden="true"></i> Lun – Sam : 7h30 – 18h</li>
+              </ul>
+              <a href="#appointment" class="btn-lab smoothScroll">Réserver</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Laboratoire 3 -->
+        <div class="col-md-4 col-sm-6">
+          <div class="lab-thumb wow fadeInUp" data-wow-delay="0.6s">
+            <img src="images/lab-3.jpg" alt="Illustration – Laboratoire Cap Bon Santé" loading="lazy">
+            <div class="lab-info">
+              <h3>Laboratoire Cap Bon Santé</h3>
+              <span class="lab-ville">Nabeul</span>
+              <ul>
+                <li><i class="fa fa-map-marker" aria-hidden="true"></i> Avenue Farhat Hached</li>
+                <li><i class="fa fa-phone" aria-hidden="true"></i> +216 72 000 003</li>
+                <li><i class="fa fa-clock-o" aria-hidden="true"></i> Lun – Sam : 7h – 16h</li>
+              </ul>
+              <a href="#appointment" class="btn-lab smoothScroll">Réserver</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== COMMENT ÇA MARCHE ========== -->
+  <section id="news">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12 col-sm-12">
+          <div class="section-title wow fadeInUp" data-wow-delay="0.1s">
+            <h2>Comment ça marche ?</h2>
+          </div>
+        </div>
+
+        <!-- Étape 1 -->
+        <div class="col-md-4 col-sm-4">
+          <div class="step-thumb wow fadeInUp" data-wow-delay="0.2s">
+            <span class="step-num">1</span>
+            <h3>Créez votre compte</h3>
+            <p>Inscrivez-vous gratuitement avec votre e-mail, puis connectez-vous en quelques secondes.</p>
+          </div>
+        </div>
+
+        <!-- Étape 2 -->
+        <div class="col-md-4 col-sm-4">
+          <div class="step-thumb wow fadeInUp" data-wow-delay="0.4s">
+            <span class="step-num">2</span>
+            <h3>Réservez en ligne</h3>
+            <p>Choisissez votre laboratoire, le type d’examen et la date qui vous conviennent.</p>
+          </div>
+        </div>
+
+        <!-- Étape 3 -->
+        <div class="col-md-4 col-sm-4">
+          <div class="step-thumb wow fadeInUp" data-wow-delay="0.6s">
+            <span class="step-num">3</span>
+            <h3>Faites votre analyse</h3>
+            <p>Présentez-vous au laboratoire à l’heure choisie, ou demandez un prélèvement à domicile.</p>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <a href="conseil.html" class="section-btn btn btn-default wow fadeInUp" data-wow-delay="0.8s">Lire nos conseils</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRENDRE RENDEZ-VOUS ========== -->
+  <section id="appointment">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 col-sm-6">
+          <img src="images/appointment-image.jpg" class="img-responsive" alt="Illustration : calendrier, tubes de prélèvement et localisation du laboratoire" loading="lazy">
+        </div>
+        <div class="col-md-6 col-sm-6">
+          <!-- Gate shown when not authenticated -->
+          <div id="appointment-auth-gate" class="appointment-auth-gate">
+            <div class="section-title">
+              <h2>Prendre rendez-vous</h2>
+            </div>
+            <h3><i class="fa fa-lock" aria-hidden="true"></i> Connexion requise pour prendre rendez-vous</h3>
+            <p>Créez votre compte puis connectez-vous avec votre adresse e-mail et votre mot de passe pour accéder à la prise de rendez-vous.</p>
+            <a href="connexion.html" class="section-btn btn btn-default">Se connecter / Créer un compte</a>
+          </div>
+
+          <!-- The form is submitted with JavaScript; see js/custom.js -->
+          <form id="appointment-form" method="post" action="#" style="display:none;">
+            <div class="section-title wow fadeInUp" data-wow-delay="0.4s">
+              <h2>Prendre rendez-vous</h2>
+            </div>
+            <div class="appointment-user-bar" id="appointment-user-bar" style="display:none;">
+              <span>Connecté : <strong id="appointment-user-label"></strong></span>
+              <span><a href="compte.html" style="margin-right:12px;">Mes rendez-vous</a><a href="#" id="appointment-logout-link">Déconnexion</a></span>
+            </div>
+            <div class="wow fadeInUp" data-wow-delay="0.8s">
+              <div class="col-md-6 col-sm-6">
+                <label for="name">Nom complet</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Votre nom et prénom" autocomplete="name" required>
+              </div>
+              <div class="col-md-6 col-sm-6">
+                <label for="email">E-mail</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="nom@exemple.com" autocomplete="email" required>
+              </div>
+              <div class="col-md-6 col-sm-6">
+                <label for="labo">Laboratoire</label>
+                <select class="form-control" id="labo" name="labo" required>
+                  <option value="" selected disabled>Chargement des laboratoires…</option>
+                </select>
+              </div>
+              <div class="col-md-6 col-sm-6">
+                <label for="exam">Type d’examen</label>
+                <select class="form-control" id="exam" name="exam" required>
+                  <option value="" selected disabled>Choisir d’abord un laboratoire</option>
+                </select>
+              </div>
+              <div class="col-md-6 col-sm-6">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" class="form-control" required>
+              </div>
+              <div class="col-md-6 col-sm-6">
+                <label for="time">Créneau horaire</label>
+                <select class="form-control" id="time" name="time" required>
+                  <option value="" selected disabled>Choisir laboratoire et date</option>
+                </select>
+              </div>
+              <div class="col-md-12 col-sm-12">
+                <label for="phone">Téléphone</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="ex : 20 123 456" autocomplete="tel" inputmode="tel" required>
+                <label for="ordonnance">Ordonnance (facultatif — PDF, JPG ou PNG, 2 Mo max)</label>
+                <input type="file" class="form-control" id="ordonnance" name="ordonnance" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <label class="home-check" for="domicile" id="home-check-wrap">
+                  <input type="checkbox" id="domicile" name="domicile"> Je souhaite un prélèvement à domicile
+                </label>
+                <label for="message">Message (facultatif)</label>
+                <textarea class="form-control" rows="4" id="message" name="message" placeholder="Informations utiles pour le laboratoire (jeûne, accès…)"></textarea>
+                <button type="submit" class="form-control" id="cf-submit">Confirmer le rendez-vous</button>
+                <p style="margin-top:10px;font-size:13px;">Besoin de plusieurs analyses ? <a href="rendez-vous.html">Utilisez l’assistant complet de réservation</a>.</p>
+                <div class="form-ok" id="form-ok" role="status" aria-live="polite"><i class="fa fa-check-circle" aria-hidden="true"></i> Votre demande de rendez-vous a bien été enregistrée. <a href="compte.html">Voir mes rendez-vous</a></div>
+                <div class="form-err" id="form-err" role="alert" aria-live="assertive"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== GOOGLE MAP ========== -->
+  <section id="google-map" aria-label="Localisation des laboratoires">
+    <iframe class="map-embed" src="https://www.google.com/maps?q=Tunis,Tunisie&amp;output=embed" width="100%" height="350" title="Carte : localisation des laboratoires LabConnect" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="container">
+      <div class="row">
+
+        <!-- Contact -->
+        <div class="col-md-4 col-sm-4">
+          <div class="footer-thumb">
+            <img src="images/logo.png" class="footer-logo" alt="LabConnect">
+            <h4 class="wow fadeInUp" data-wow-delay="0.4s">Contact</h4>
+            <p>LabConnect met en relation les patients et les laboratoires d’analyses médicales en Tunisie : trouvez un laboratoire, réservez en ligne et gagnez du temps.</p>
+            <div class="contact-info">
+              <p><i class="fa fa-phone" aria-hidden="true"></i> +216 70 000 000</p>
+              <p><i class="fa fa-envelope-o" aria-hidden="true"></i> <a href="mailto:contact@labconnect.tn">contact@labconnect.tn</a></p>
+            </div>
+          </div>
+        </div>
+        <!-- Horaires + réseaux sociaux -->
+        <div class="col-md-4 col-sm-4">
+          <div class="footer-thumb">
+            <div class="opening-hours">
+              <h4 class="wow fadeInUp" data-wow-delay="0.4s">Horaires</h4>
+              <p>Lundi - Vendredi <span>7h30 – 18h</span></p>
+              <p>Samedi <span>7h30 – 13h</span></p>
+              <p>Dimanche <span>Fermé</span></p>
+            </div>
+            <ul class="social-icon">
+              <li><a href="#" class="fa fa-facebook-square" aria-label="Facebook" title="Facebook"></a></li>
+              <li><a href="#" class="fa fa-instagram" aria-label="Instagram" title="Instagram"></a></li>
+              <li><a href="#" class="fa fa-linkedin-square" aria-label="LinkedIn" title="LinkedIn"></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Copyright + liens -->
+        <div class="col-md-12 col-sm-12 border-top">
+          <div class="row">
+            <div class="col-md-4 col-sm-6">
+              <div class="copyright-text">
+                <p>Copyright &copy; 2026 LabConnect | Tous droits réservés</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-sm-6">
+              <div class="footer-link">
+                <a href="#team" class="smoothScroll">Laboratoires</a>
+                <a href="#appointment" class="smoothScroll">Rendez-vous</a>
+                <a href="#service" class="smoothScroll">Services</a>
+                <a href="conseil.html">Conseils</a>
+              </div>
+            </div>
+            <div class="col-md-2 col-sm-12 text-align-center">
+              <div class="angle-up-btn">
+                <a href="#top" class="smoothScroll wow fadeInUp" data-wow-delay="1.2s" aria-label="Retour en haut"><i class="fa fa-angle-up" aria-hidden="true"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script src="js/jquery.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+  <script src="js/jquery.sticky.js"></script>
+  <script src="js/wow.min.js"></script>
+  <script src="js/owl.carousel.min.js"></script>
+  <script src="js/custom.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Recevez un lien pour réinitialiser votre mot de passe LabConnect.">
+  <meta name="theme-color" content="#0b63c5">
+  <title>Mot de passe oublié – LabConnect</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/lc.css">
+</head>
+<body id="top" data-page="auth">
+  <div id="lc-header"></div>
+  <main>
+    <div class="page-head"><div class="container">
+      <div class="crumbs"><a href="index.html">Accueil</a> / <a href="connexion.html">Connexion</a> / Mot de passe oublié</div>
+      <h1>Mot de passe oublié</h1>
+      <p>Saisissez l’e-mail de votre compte : nous vous enverrons un lien de réinitialisation.</p>
+    </div></div>
+    <section class="section" style="padding-top:40px">
+      <div class="container" style="max-width:520px">
+        <form class="card card-pad" id="forgot-form" novalidate style="padding:30px">
+          <div class="field"><label for="fg-email">Adresse e-mail</label><input class="input" id="fg-email" type="email" autocomplete="email" required autofocus></div>
+          <button class="btn btn-primary btn-block" id="fg-submit" type="submit">Envoyer le lien</button>
+          <div class="alert okk" id="fg-ok" role="status"></div>
+          <div class="alert err" id="fg-err" role="alert"></div>
+          <p class="note-box">Le lien est valable <strong>1 heure</strong> et ne fonctionne qu’<strong>une seule fois</strong>. Pensez à vérifier vos courriers indésirables.</p>
+          <p class="center" style="margin:0"><a href="connexion.html">← Retour à la connexion</a></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="lc-footer"></div>
+  <script src="js/lc.js"></script>
+  <script src="js/lc-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "name": "Laboratoire Carthage Biologie",
+    "city": "Tunis",
+    "address": "Rue du Lac Léman, Les Berges du Lac",
+    "phone": "+216 71 000 001",
+    "email": "carthage@labconnect.tn",
+    "description": "Laboratoire d'analyses médicales moderne situé aux Berges du Lac, équipé pour la biologie courante et spécialisée.",
+    "image": "images/lab-1.jpg",
+    "lat": 36.8335,
+    "lng": 10.2403,
+    "hours": {
+      "mon": { "open": "07:00", "close": "17:00" },
+      "tue": { "open": "07:00", "close": "17:00" },
+      "wed": { "open": "07:00", "close": "17:00" },
+      "thu": { "open": "07:00", "close": "17:00" },
+      "fri": { "open": "07:00", "close": "17:00" },
+      "sat": null,
+      "sun": null
+    },
+    "services": ["Bilan sanguin complet (NFS)", "Glycémie / HbA1c", "Bilan lipidique (cholestérol)", "Bilan thyroïdien (TSH)"],
+    "homeCollection": true,
+    "slotMinutes": 30,
+    "capacity": 2,
+    "active": true
+  },
+  {
+    "id": 2,
+    "name": "Laboratoire Médina Analyses",
+    "city": "Sousse",
+    "address": "Avenue Habib Bourguiba",
+    "phone": "+216 73 000 002",
+    "email": "medina@labconnect.tn",
+    "description": "Laboratoire de centre-ville ouvert du lundi au samedi, avec prélèvement à domicile sur demande.",
+    "image": "images/lab-2.jpg",
+    "lat": 35.8256,
+    "lng": 10.6369,
+    "hours": {
+      "mon": { "open": "07:30", "close": "18:00" },
+      "tue": { "open": "07:30", "close": "18:00" },
+      "wed": { "open": "07:30", "close": "18:00" },
+      "thu": { "open": "07:30", "close": "18:00" },
+      "fri": { "open": "07:30", "close": "18:00" },
+      "sat": { "open": "07:30", "close": "13:00" },
+      "sun": null
+    },
+    "services": ["Bilan sanguin complet (NFS)", "Glycémie / HbA1c", "Bilan lipidique (cholestérol)", "Bilan thyroïdien (TSH)"],
+    "homeCollection": true,
+    "slotMinutes": 30,
+    "capacity": 2,
+    "active": true
+  },
+  {
+    "id": 3,
+    "name": "Laboratoire Cap Bon Santé",
+    "city": "Nabeul",
+    "address": "Avenue Farhat Hached",
+    "phone": "+216 72 000 003",
+    "email": "capbon@labconnect.tn",
+    "description": "Laboratoire de proximité au cœur de Nabeul, pour vos analyses courantes en toute simplicité.",
+    "image": "images/lab-3.jpg",
+    "lat": 36.4513,
+    "lng": 10.7357,
+    "hours": {
+      "mon": { "open": "07:00", "close": "16:00" },
+      "tue": { "open": "07:00", "close": "16:00" },
+      "wed": { "open": "07:00", "close": "16:00" },
+      "thu": { "open": "07:00", "close": "16:00" },
+      "fri": { "open": "07:00", "close": "16:00" },
+      "sat": { "open": "07:00", "close": "12:00" },
+      "sun": null
+    },
+    "services": ["Bilan sanguin complet (NFS)", "Glycémie / HbA1c", "Bilan lipidique (cholestérol)", "Bilan thyroïdien (TSH)"],
+    "homeCollection": false,
+    "slotMinutes": 30,
+    "capacity": 2,
+    "active": true
+  }
+]

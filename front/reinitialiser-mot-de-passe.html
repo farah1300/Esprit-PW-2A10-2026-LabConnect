@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choisissez un nouveau mot de passe pour votre compte LabConnect.">
+  <meta name="theme-color" content="#0b63c5">
+  <title>Nouveau mot de passe – LabConnect</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/lc.css">
+</head>
+<body id="top" data-page="auth">
+  <div id="lc-header"></div>
+  <main>
+    <div class="page-head"><div class="container">
+      <div class="crumbs"><a href="index.html">Accueil</a> / Nouveau mot de passe</div>
+      <h1>Choisir un nouveau mot de passe</h1>
+      <p>Pour votre sécurité, vous serez déconnecté de tous vos appareils.</p>
+    </div></div>
+    <section class="section" style="padding-top:40px">
+      <div class="container" style="max-width:520px">
+        <form class="card card-pad" id="reset-form" novalidate style="padding:30px">
+          <div class="field"><label for="rs-pass">Nouveau mot de passe</label><input class="input" id="rs-pass" type="password" autocomplete="new-password" required autofocus><div class="hint">8 caractères minimum, avec des lettres et des chiffres.</div></div>
+          <div class="field"><label for="rs-conf">Confirmer le mot de passe</label><input class="input" id="rs-conf" type="password" autocomplete="new-password" required></div>
+          <button class="btn btn-primary btn-block" id="rs-submit" type="submit">Enregistrer le mot de passe</button>
+          <div class="alert okk" id="rs-ok" role="status"></div>
+          <div class="alert err" id="rs-err" role="alert"></div>
+          <p class="center" style="margin:14px 0 0"><a href="mot-de-passe-oublie.html">Demander un nouveau lien</a> · <a href="connexion.html">Connexion</a></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="lc-footer"></div>
+  <script src="js/lc.js"></script>
+  <script src="js/lc-auth.js"></script>
+</body>
+</html>

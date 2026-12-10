@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gérez votre profil et vos rendez-vous d’analyses médicales.">
+  <meta name="theme-color" content="#0b63c5">
+  <title>Mon espace patient – LabConnect</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/lc.css">
+</head>
+<body id="top" data-page="account">
+  <div id="lc-header"></div>
+  <main>
+    <div class="page-head"><div class="container">
+      <div class="crumbs"><a href="index.html">Accueil</a> / Mon espace</div>
+      <h1 id="acc-title">Mon espace patient</h1>
+      <p>Suivez vos rendez-vous et gérez vos informations personnelles.</p>
+    </div></div>
+    <section class="section" style="padding-top:36px">
+      <div class="container" style="max-width:920px">
+        <div class="card gate" id="acc-gate" hidden>
+          <div class="ico"><i class="fa fa-lock" aria-hidden="true"></i></div>
+          <h2>Connexion requise</h2>
+          <p class="muted">Connectez-vous pour accéder à votre espace patient.</p>
+          <a class="btn btn-primary" href="connexion.html?next=compte.html">Se connecter</a>
+        </div>
+
+        <div id="acc" hidden>
+          <div class="tabs" role="tablist">
+            <button type="button" class="on" role="tab" data-tab="rdv" aria-selected="true"><i class="fa fa-calendar" aria-hidden="true"></i> Mes rendez-vous</button>
+            <button type="button" role="tab" data-tab="notifs" aria-selected="false"><i class="fa fa-bell" aria-hidden="true"></i> Notifications <span class="notif-pill" id="notif-badge" hidden>0</span></button>
+            <button type="button" role="tab" data-tab="profil" aria-selected="false"><i class="fa fa-user" aria-hidden="true"></i> Mon profil</button>
+          </div>
+
+          <div id="tab-rdv">
+            <div class="notif-banner" id="notif-banner" hidden>
+              <span id="notif-banner-txt"></span>
+              <button type="button" class="btn btn-outline btn-sm" id="notif-banner-btn">Consulter</button>
+            </div>
+            <div class="toolbar">
+              <div class="chips" id="appt-filter" role="group" aria-label="Filtrer par statut">
+                <button class="chip on" data-f="">Tous</button><button class="chip" data-f="en attente">En attente</button><button class="chip" data-f="confirmé">Confirmés</button><button class="chip" data-f="refusé">Refusés</button><button class="chip" data-f="annulé">Annulés</button>
+              </div>
+              <a class="btn btn-primary" style="margin-left:auto" href="rendez-vous.html"><i class="fa fa-plus" aria-hidden="true"></i> Nouveau rendez-vous</a>
+            </div>
+            <div class="list" id="appt-list"><div class="skeleton" style="min-height:110px"></div></div>
+            <div class="empty" id="appt-empty" hidden><i class="fa fa-calendar-o" aria-hidden="true"></i><h3>Aucun rendez-vous</h3><p>Réservez votre première analyse en quelques clics.</p><a class="btn btn-primary" href="rendez-vous.html">Prendre rendez-vous</a></div>
+          </div>
+
+          <div id="tab-notifs" hidden>
+            <div class="toolbar">
+              <h3 style="margin:0" id="notif-title">Notifications</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="notif-read-all" style="margin-left:auto" hidden>Tout marquer comme lu</button>
+            </div>
+            <ul class="notif-list" id="notif-list"></ul>
+            <div class="empty" id="notif-empty" hidden><i class="fa fa-bell-o" aria-hidden="true"></i><h3>Aucune notification</h3><p>Les confirmations, refus ou changements d’horaire du laboratoire apparaîtront ici.</p></div>
+          </div>
+
+          <div id="tab-profil" hidden>
+            <div class="grid grid-2" style="align-items:start">
+              <form class="card card-pad" id="profile-form" novalidate>
+                <h3>Informations personnelles</h3>
+                <div class="field"><label for="p-name">Nom complet</label><input class="input" id="p-name" autocomplete="name" required></div>
+                <div class="field"><label for="p-email">E-mail</label><input class="input" id="p-email" type="email" autocomplete="email" required></div>
+                <div class="field"><label for="p-phone">Téléphone</label><input class="input" id="p-phone" type="tel" autocomplete="tel"></div>
+                <div class="alert err" id="p-err" role="alert"></div>
+                <button class="btn btn-primary" type="submit">Enregistrer</button>
+              </form>
+              <form class="card card-pad" id="pwd-form" novalidate>
+                <h3>Changer le mot de passe</h3>
+                <div class="field"><label for="pw-cur">Mot de passe actuel</label><input class="input" id="pw-cur" type="password" autocomplete="current-password"></div>
+                <div class="field"><label for="pw-new">Nouveau mot de passe</label><input class="input" id="pw-new" type="password" autocomplete="new-password"><div class="hint">8 caractères minimum, avec lettres et chiffres.</div></div>
+                <div class="field"><label for="pw-conf">Confirmer</label><input class="input" id="pw-conf" type="password" autocomplete="new-password"></div>
+                <div class="alert err" id="pw-err" role="alert"></div>
+                <button class="btn btn-primary" type="submit">Mettre à jour</button>
+              </form>
+            </div>
+            <p style="margin-top:20px"><button class="btn btn-ghost" id="acc-logout" type="button"><i class="fa fa-sign-out" aria-hidden="true"></i> Se déconnecter</button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="edit-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h3 id="edit-title">Modifier le rendez-vous</h3>
+      <p class="muted" id="edit-lab"></p>
+      <div class="field"><label>Analyses</label><div class="pick-grid" id="e-an" style="grid-template-columns:1fr"></div><div class="total-bar"><span>Total estimé</span><strong id="e-total">—</strong></div></div>
+      <div class="field"><label for="e-date">Date</label><input class="input" type="date" id="e-date"></div>
+      <div class="slots" id="e-slots" role="group" aria-label="Créneaux disponibles"></div>
+      <p class="hint" id="e-msg"></p>
+      <div class="field" id="e-home-wrap" style="margin-top:12px" hidden><label class="check" for="e-home"><input type="checkbox" id="e-home"><span>Prélèvement à domicile</span></label></div>
+      <div class="field"><label for="e-phone">Téléphone</label><input class="input" id="e-phone" type="tel"></div>
+      <div class="field"><label for="e-ord">Ordonnance (facultatif – remplace l’existante)</label><input class="input" type="file" id="e-ord" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="hint" id="e-ord-hint">PDF, JPG ou PNG, 2 Mo max.</div></div>
+      <div class="field"><label for="e-note">Message</label><textarea class="textarea" id="e-note" maxlength="1000"></textarea></div>
+      <p class="hint">Si votre rendez-vous était confirmé, il repassera « en attente » jusqu’à nouvelle confirmation du laboratoire.</p>
+      <div class="alert err" id="e-err" role="alert"></div>
+      <div class="modal-foot"><button class="btn btn-ghost" id="e-cancel" type="button">Fermer</button><button class="btn btn-primary" id="e-save" type="button">Enregistrer</button></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="detail-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <h3 id="detail-title">Détails du rendez-vous</h3>
+      <div id="detail-body"></div>
+      <div class="modal-foot"><button class="btn btn-primary" id="detail-close" type="button">Fermer</button></div>
+    </div>
+  </div>
+
+  <div id="lc-footer"></div>
+  <script src="js/lc.js"></script>
+  <script src="js/lc-account.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4A1E56">
+  <title>LabConnect – Tableau de bord</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- ========== TOP BAR ========== -->
+  <header class="top">
+    <div>
+      <img src="/images/logo.png" alt="" class="brand-logo"><b>LabConnect</b><span>Administration</span>
+    </div>
+    <div class="top-right">
+      <span id="admin-identity" class="admin-identity"></span>
+      <a href="/" target="_blank" rel="noopener noreferrer" class="top-link">Voir le site patient</a>
+      <button type="button" class="btn ghost" id="out">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ========== NAVIGATION TABS ========== -->
+    <div class="tabs" role="tablist" aria-label="Sections du backoffice">
+      <button type="button" class="tab-btn active" id="tab-btn-appointments" data-tab="appointments" role="tab" aria-selected="true">
+        Rendez-vous <span class="tab-count" id="tab-count-appts">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-dashboard" data-tab="dashboard" role="tab" aria-selected="false">
+        Tableau de bord
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-labs" data-tab="labs" role="tab" aria-selected="false">
+        Laboratoires &amp; Créneaux <span class="tab-count" id="tab-count-labs">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-analyses" data-tab="analyses" role="tab" aria-selected="false">
+        Analyses <span class="tab-count" id="tab-count-analyses">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-users" data-tab="users" role="tab" aria-selected="false">
+        Utilisateurs <span class="tab-count" id="tab-count-users">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-audit" data-tab="audit" role="tab" aria-selected="false">
+        Journal sécurité
+      </button>
+    </div>
+
+    <!-- ========================================================
+         TAB 1 : RENDEZ-VOUS
+         ======================================================== -->
+    <section id="panel-appointments" role="tabpanel">
+      <div class="alert-bar" id="new-appts-banner" hidden>
+        <span id="new-appts-text"></span>
+        <button type="button" class="act" id="btn-mark-seen">Tout marquer comme lu</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Total</small><div id="s-all">0</div></div>
+        <div class="stat w"><small>En attente</small><div id="s-w">0</div></div>
+        <div class="stat o"><small>Confirmés</small><div id="s-o">0</div></div>
+        <div class="stat k"><small>Refusés</small><div id="s-r">0</div></div>
+        <div class="stat k"><small>Annulés</small><div id="s-k">0</div></div>
+      </div>
+
+      <div class="bar">
+        <input id="q" placeholder="Rechercher (nom, e-mail, téléphone, labo, analyse)…" aria-label="Rechercher un rendez-vous">
+        <select id="st-lab" aria-label="Filtrer par laboratoire">
+          <option value="">Tous les laboratoires</option>
+        </select>
+        <select id="st" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          <option value="en attente">En attente</option>
+          <option value="confirmé">Confirmé</option>
+          <option value="refusé">Refusé</option>
+          <option value="annulé">Annulé</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Patient</th>
+              <th scope="col">Rendez-vous</th>
+              <th scope="col">Analyses &amp; Ordonnance</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty">Aucun rendez-vous.</div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 2 : TABLEAU DE BORD (KPIs & GRAPHIQUES)
+         ======================================================== -->
+    <section id="panel-dashboard" role="tabpanel" style="display:none;">
+      <div class="stats" id="dash-kpis"></div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>Analyses les plus demandées</h3>
+          <div id="dash-top-exams"></div>
+        </div>
+        <div class="dash-card">
+          <h3>Rendez-vous par laboratoire</h3>
+          <div id="dash-top-labs"></div>
+        </div>
+        <div class="dash-card">
+          <h3>Activité des 14 derniers jours</h3>
+          <div id="dash-per-day"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 3 : LABORATOIRES & CRÉNEAUX
+         ======================================================== -->
+    <section id="panel-labs" role="tabpanel" style="display:none;">
+      <div class="bar">
+        <input id="lq" placeholder="Rechercher un laboratoire (nom, ville)…">
+        <button type="button" class="btn" id="btn-add-lab">+ Ajouter un laboratoire</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Laboratoire</th>
+              <th scope="col">Horaires &amp; Créneaux</th>
+              <th scope="col">Analyses</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows-labs"></tbody>
+        </table>
+        <div class="empty" id="empty-labs">Aucun laboratoire.</div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 4 : ANALYSES
+         ======================================================== -->
+    <section id="panel-analyses" role="tabpanel" style="display:none;">
+      <div class="bar">
+        <input id="aq" placeholder="Rechercher une analyse…">
+        <button type="button" class="btn" id="btn-add-analyse">+ Ajouter une analyse</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Analyse</th>
+              <th scope="col">Catégorie</th>
+              <th scope="col">Laboratoires</th>
+              <th scope="col">Prix min</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows-analyses"></tbody>
+        </table>
+        <div class="empty" id="empty-analyses">Aucune analyse.</div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 5 : UTILISATEURS (CRUD + AVEC / SANS RÉSERVATION)
+         ======================================================== -->
+    <section id="panel-users" role="tabpanel" style="display:none;">
+      <div class="stats">
+        <div class="stat"><small>Total comptes</small><div id="u-all">0</div></div>
+        <div class="stat o"><small>Avec réservation</small><div id="u-with">0</div></div>
+        <div class="stat w"><small>Sans réservation</small><div id="u-without">0</div></div>
+        <div class="stat"><small>Administrateurs</small><div id="u-admins">0</div></div>
+      </div>
+
+      <div class="bar">
+        <input id="uq" placeholder="Rechercher un utilisateur (nom, e-mail, téléphone)…" aria-label="Rechercher un utilisateur">
+        <select id="ures" aria-label="Filtrer par réservation">
+          <option value="all">Les deux tableaux</option>
+          <option value="with">Avec réservation</option>
+          <option value="without">Sans réservation</option>
+        </select>
+        <select id="urole" aria-label="Filtrer par rôle">
+          <option value="">Tous les rôles</option>
+          <option value="user">Patient</option>
+          <option value="admin">Admin</option>
+        </select>
+        <select id="ustatus" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          <option value="active">Actif</option>
+          <option value="inactive">Désactivé</option>
+        </select>
+        <button type="button" class="btn" id="btn-add-user">+ Ajouter un utilisateur</button>
+      </div>
+
+      <div class="table-section" id="section-with-res">
+        <div class="section-head">
+          <h2>Comptes avec réservation <span class="badge confirme" id="badge-with-count">0</span></h2>
+          <small>Utilisateurs ayant créé un compte et effectué au moins une réservation</small>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Utilisateur</th>
+                <th scope="col">Rôle &amp; Statut</th>
+                <th scope="col">Réservations</th>
+                <th scope="col">Actions (CRUD)</th>
+              </tr>
+            </thead>
+            <tbody id="rows-users-with"></tbody>
+          </table>
+          <div class="empty" id="empty-users-with">Aucun compte avec réservation.</div>
+        </div>
+      </div>
+
+      <div class="table-section" id="section-without-res">
+        <div class="section-head">
+          <h2>Comptes sans réservation <span class="badge attente" id="badge-without-count">0</span></h2>
+          <small>Utilisateurs ayant créé un compte sans aucune réservation</small>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Utilisateur</th>
+                <th scope="col">Rôle &amp; Statut</th>
+                <th scope="col">Inscription</th>
+                <th scope="col">Actions (CRUD)</th>
+              </tr>
+            </thead>
+            <tbody id="rows-users-without"></tbody>
+          </table>
+          <div class="empty" id="empty-users-without">Aucun compte sans réservation.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         TAB 6 : JOURNAL DE SÉCURITÉ
+         ======================================================== -->
+    <section id="panel-audit" role="tabpanel" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Action</th>
+              <th scope="col">Utilisateur</th>
+              <th scope="col">Détails</th>
+              <th scope="col">IP</th>
+            </tr>
+          </thead>
+          <tbody id="rows-audit"></tbody>
+        </table>
+        <div class="empty" id="empty-audit">Aucun événement enregistré.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== MODAL : REFUSER UN RENDEZ-VOUS ========== -->
+  <div class="modal-backdrop" id="refuse-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="refuse-title">
+      <div class="modal-head">
+        <h3 id="refuse-title">Refuser le rendez-vous</h3>
+        <button type="button" class="modal-close" id="rf-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="refuse-form">
+        <input type="hidden" id="rf-id">
+        <p id="rf-info" style="font-size:13px;color:var(--mut);margin-top:0;"></p>
+        <label for="rf-motif">Motif du refus (visible par le patient) *</label>
+        <textarea id="rf-motif" minlength="3" maxlength="255" placeholder="ex : Créneau indisponible pour cet examen, merci de choisir le matin." required></textarea>
+        <div class="err" id="rf-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="rf-cancel">Annuler</button>
+          <button type="submit" class="btn">Refuser et notifier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : CHANGER L'HORAIRE (DÉPLACER RDV) ========== -->
+  <div class="modal-backdrop" id="reschedule-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rs-title">
+      <div class="modal-head">
+        <h3 id="rs-title">Changer l’horaire du rendez-vous</h3>
+        <button type="button" class="modal-close" id="rs-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="reschedule-form">
+        <input type="hidden" id="rs-id">
+        <p id="rs-info" style="font-size:13px;color:var(--mut);margin-top:0;"></p>
+        <label for="rs-date">Nouvelle date</label>
+        <input type="date" id="rs-date" required>
+        <label>Créneaux disponibles</label>
+        <div id="rs-slots-msg" style="font-size:12px;color:var(--mut);"></div>
+        <div class="slots-grid" id="rs-slots"></div>
+        <div class="err" id="rs-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="rs-cancel">Annuler</button>
+          <button type="submit" class="btn">Déplacer et notifier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : MODIFIER RENDEZ-VOUS ========== -->
+  <div class="modal-backdrop" id="edit-appt-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ea-title">
+      <div class="modal-head">
+        <h3 id="ea-title">Modifier le rendez-vous</h3>
+        <button type="button" class="modal-close" id="ea-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="edit-appt-form">
+        <input type="hidden" id="ea-id">
+        <label>Analyses</label>
+        <div class="an-pick-list" id="ea-analyses"></div>
+        <label for="ea-phone">Téléphone</label>
+        <input id="ea-phone" type="tel">
+        <div class="check-row" id="ea-home-wrap">
+          <input type="checkbox" id="ea-home">
+          <label for="ea-home" style="margin:0;">Prélèvement à domicile</label>
+        </div>
+        <label for="ea-msg">Remarque / Message</label>
+        <textarea id="ea-msg" maxlength="1000"></textarea>
+        <div class="err" id="ea-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="ea-cancel">Annuler</button>
+          <button type="submit" class="btn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : LABORATOIRE ========== -->
+  <div class="modal-backdrop" id="lab-modal" hidden>
+    <div class="modal-card" style="max-width:600px" role="dialog" aria-modal="true" aria-labelledby="lm-title">
+      <div class="modal-head">
+        <h3 id="lm-title">Ajouter un laboratoire</h3>
+        <button type="button" class="modal-close" id="lm-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="lab-form">
+        <input type="hidden" id="lm-id">
+        <div class="modal-grid">
+          <div><label for="lm-name">Nom *</label><input id="lm-name" required></div>
+          <div><label for="lm-city">Ville *</label><input id="lm-city" required></div>
+        </div>
+        <label for="lm-address">Adresse *</label>
+        <input id="lm-address" required>
+        <div class="modal-grid">
+          <div><label for="lm-phone">Téléphone *</label><input id="lm-phone" required></div>
+          <div><label for="lm-email">E-mail *</label><input id="lm-email" type="email" required></div>
+        </div>
+        <div class="modal-grid">
+          <div>
+            <label for="lm-slot">Durée créneau (min)</label>
+            <select id="lm-slot">
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="30" selected>30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </div>
+          <div>
+            <label for="lm-cap">Capacité par créneau</label>
+            <input id="lm-cap" type="number" min="1" max="50" value="2" required>
+          </div>
+        </div>
+        <div class="modal-grid">
+          <div class="check-row"><input type="checkbox" id="lm-home"><label for="lm-home" style="margin:0;">Prélèvement à domicile</label></div>
+          <div class="check-row"><input type="checkbox" id="lm-active" checked><label for="lm-active" style="margin:0;">Laboratoire actif</label></div>
+        </div>
+        <label>Horaires d’ouverture (laisser vide = fermé)</label>
+        <div class="hours-grid" id="lm-hours"></div>
+        <label>Analyses proposées &amp; Tarifs (DT) *</label>
+        <div class="an-pick-list" id="lm-analyses"></div>
+        <div class="err" id="lm-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="lm-cancel">Annuler</button>
+          <button type="submit" class="btn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : ANALYSE ========== -->
+  <div class="modal-backdrop" id="analyse-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="am-title">
+      <div class="modal-head">
+        <h3 id="am-title">Ajouter une analyse</h3>
+        <button type="button" class="modal-close" id="am-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="analyse-form">
+        <input type="hidden" id="am-id">
+        <label for="am-name">Nom de l’analyse *</label>
+        <input id="am-name" required>
+        <label for="am-cat">Catégorie *</label>
+        <input id="am-cat" placeholder="Hématologie, Biochimie…" required>
+        <label for="am-desc">Description</label>
+        <textarea id="am-desc"></textarea>
+        <div class="err" id="am-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="am-cancel">Annuler</button>
+          <button type="submit" class="btn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : AJOUTER / MODIFIER UTILISATEUR ========== -->
+  <div class="modal-backdrop" id="user-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+      <div class="modal-head">
+        <h3 id="user-modal-title">Ajouter un utilisateur</h3>
+        <button type="button" class="modal-close" id="um-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="user-form">
+        <input type="hidden" id="um-id">
+        <label for="um-name">Nom complet</label>
+        <input id="um-name" required>
+        <label for="um-email">E-mail</label>
+        <input id="um-email" type="email" required>
+        <label for="um-phone">Téléphone (facultatif)</label>
+        <input id="um-phone" type="tel">
+        <div class="modal-grid">
+          <div>
+            <label for="um-role">Rôle</label>
+            <select id="um-role">
+              <option value="user">Patient</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="um-active">Statut du compte</label>
+            <select id="um-active">
+              <option value="true">Actif</option>
+              <option value="false">Désactivé</option>
+            </select>
+          </div>
+        </div>
+        <label for="um-password" id="um-password-label">Mot de passe (8 caractères min., lettres + chiffres)</label>
+        <input id="um-password" type="password" autocomplete="new-password">
+        <div class="err" id="um-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="act" id="um-cancel">Annuler</button>
+          <button type="submit" class="btn" id="um-save">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : DÉTAILS UTILISATEUR ========== -->
+  <div class="modal-backdrop" id="user-detail-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ud-title">
+      <div class="modal-head">
+        <h3 id="ud-title">Fiche utilisateur</h3>
+        <button type="button" class="modal-close" id="ud-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="ud-body" class="detail-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="ud-ok">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

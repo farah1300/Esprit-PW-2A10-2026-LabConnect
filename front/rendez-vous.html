@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Réservez votre rendez-vous d’analyses médicales en ligne : laboratoire, examen, date et heure.">
+  <meta name="theme-color" content="#0b63c5">
+  <title>Prendre rendez-vous – LabConnect</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/font-awesome.min.css">
+  <link rel="stylesheet" href="css/lc.css">
+</head>
+<body id="top" data-page="book">
+  <div id="lc-header"></div>
+  <main>
+    <div class="page-head"><div class="container">
+      <div class="crumbs"><a href="index.html">Accueil</a> / Prendre rendez-vous</div>
+      <h1>Prendre rendez-vous</h1>
+      <p>Quatre étapes rapides pour réserver votre créneau.</p>
+    </div></div>
+    <section class="section" style="padding-top:40px">
+      <div class="container">
+
+        <div class="card gate" id="book-gate" hidden>
+          <div class="ico"><i class="fa fa-lock" aria-hidden="true"></i></div>
+          <h2>Connexion requise</h2>
+          <p class="muted">Connectez-vous ou créez un compte gratuit pour réserver votre rendez-vous et le retrouver dans votre espace patient.</p>
+          <a class="btn btn-primary" id="gate-link" href="connexion.html">Se connecter / Créer un compte</a>
+        </div>
+
+        <div class="wizard" id="wizard" hidden>
+          <ol class="stepper" id="stepper" style="list-style:none;padding:0" aria-label="Progression">
+            <li class="s"><b>1</b>Laboratoire</li><li class="s"><b>2</b>Analyses</li><li class="s"><b>3</b>Date &amp; heure</li><li class="s"><b>4</b>Vos informations</li>
+          </ol>
+          <div class="card card-pad" style="padding:30px">
+            <section data-step="1">
+              <h2>Choisissez un laboratoire</h2>
+              <div class="pick-grid" id="pick-labs"></div>
+            </section>
+
+            <section data-step="2" hidden>
+              <h2>Choisissez vos analyses</h2>
+              <p class="muted">Sélectionnez une ou plusieurs analyses (8 maximum). Les prix sont ceux du laboratoire choisi.</p>
+              <div class="pick-grid" id="pick-exams"></div>
+              <div class="total-bar" id="total-bar"><span>Total estimé</span><strong id="total-val">0,00 DT</strong></div>
+              <div class="field" id="home-wrap" style="margin-top:20px" hidden>
+                <label class="check" for="f-home"><input type="checkbox" id="f-home"><span><strong>Prélèvement à domicile</strong><br><small class="muted">Un préleveur se déplace chez vous. Le laboratoire vous contactera pour confirmer.</small></span></label>
+              </div>
+            </section>
+
+            <section data-step="3" hidden>
+              <h2>Choisissez la date et l’heure</h2>
+              <div class="field" style="max-width:280px"><label for="f-date">Date</label><input class="input" type="date" id="f-date"></div>
+              <div id="slot-msg" class="muted"></div>
+              <div class="slots" id="slots" role="group" aria-label="Créneaux disponibles"></div>
+            </section>
+
+            <section data-step="4" hidden>
+              <h2>Vos informations</h2>
+              <div class="summary" id="summary"></div>
+              <div class="row">
+                <div class="field"><label for="f-name">Nom complet *</label><input class="input" id="f-name" autocomplete="name" required></div>
+                <div class="field"><label for="f-email">E-mail *</label><input class="input" id="f-email" type="email" autocomplete="email" required></div>
+              </div>
+              <div class="field"><label for="f-phone">Téléphone *</label><input class="input" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="ex : 20 123 456" required></div>
+              <div class="field">
+                <label for="f-ord">Ordonnance (facultatif)</label>
+                <input class="input" type="file" id="f-ord" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <div class="hint" id="f-ord-hint">PDF, JPG ou PNG, 2 Mo maximum.</div>
+              </div>
+              <div class="field"><label for="f-msg">Message (facultatif)</label><textarea class="textarea" id="f-msg" maxlength="1000" placeholder="Ordonnance, jeûne, accès au domicile…"></textarea></div>
+            </section>
+
+            <section data-step="5" hidden>
+              <div class="success">
+                <div class="big"><i class="fa fa-check" aria-hidden="true"></i></div>
+                <h2>Demande de rendez-vous enregistrée</h2>
+                <p class="muted">Le laboratoire va l’examiner et la confirmer. Vous pouvez suivre son statut dans votre espace patient.</p>
+              </div>
+              <div class="summary" id="done-summary"></div>
+              <div class="center" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                <a class="btn btn-primary" href="compte.html">Voir mes rendez-vous</a>
+                <a class="btn btn-outline" href="rendez-vous.html">Nouveau rendez-vous</a>
+              </div>
+            </section>
+
+            <div class="alert err" id="book-err" role="alert"></div>
+            <div class="wizard-nav" id="wizard-nav">
+              <button class="btn btn-ghost" id="btn-prev" type="button"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour</button>
+              <button class="btn btn-primary" id="btn-next" type="button">Suivant <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="lc-footer"></div>
+  <script src="js/lc.js"></script>
+  <script src="js/lc-booking.js"></script>
+</body>
+</html>
