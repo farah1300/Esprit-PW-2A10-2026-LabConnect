@@ -1,104 +1,72 @@
-# LabConnect - Medical Analysis Management Platform
+# LabConnect v3 – Express + MySQL
 
-## Overview
+Plateforme de rendez-vous pour laboratoires d'analyses médicales.
 
-This project was developed as part of the **PW (Projet Technologies Web)** – 2nd Year Engineering Program at **Esprit School of Engineering** (Academic Year 2026–2027).
+- `front/` : site patient (accueil, laboratoires + carte, catalogue d'analyses, réservation, espace patient, mot de passe oublié)
+- `back/`  : API Express + back-office (`back/admin/`)
+- Base de données : **MySQL / MariaDB, base `labconnect`** (plus de stockage JSON)
 
-LabConnect is a web platform that supports the patient before, during and after a medical analysis: laboratory search, appointment booking, online results with health tracking, notifications and complaints.
+## Démarrage (XAMPP ou tout MySQL)
 
-- **Goal**: simplify the patient journey and the management of laboratories.
-- **Problem solved**: avoid unnecessary travel and waiting by letting patients compare laboratories, book a time slot and consult their results online.
+1. Démarrer MySQL (XAMPP : « Start » sur MySQL).
+2. Dans `back/` :
 
-## Table of Contents
+        npm install
+        npm run migrate:json     # UNE fois : importe vos anciens users/rendez-vous/labs JSON (voir plus bas)
+        npm start
 
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Contributors](#contributors)
-- [Academic Context](#academic-context)
-- [Getting Started](#getting-started)
-- [Acknowledgments](#acknowledgments)
+3. Patient : http://localhost:3000 · Admin : http://localhost:3000/admin
 
-## Features
+Par défaut : `DB_HOST=localhost`, `DB_USER=root`, mot de passe vide, `DB_NAME=labconnect`
+(créée automatiquement). Toutes les variables : `back/.env.example`.
+`back/sql/schema.sql` = même schéma, importable à la main dans phpMyAdmin (facultatif : le serveur crée/complète
+les tables seul, sans jamais supprimer ni vider une table existante).
 
-### Front Office (Patient Area)
+### Migration des anciennes données (`npm run migrate:json`)
+À lancer **avant le premier démarrage** : importe `data/users.json` (mots de passe déjà hachés conservés, dont l'ancien admin),
+`data/appointments.json` et `data/labs.json`. Rejouable sans doublons. Les anciens laboratoires n'avaient pas de prix :
+leurs analyses sont importées à 10 DT (option `--default-price=`) et listées dans la console, à corriger dans Admin > Laboratoires.
 
-- Laboratory search and price comparison
-- Appointment booking by time slot (with QR code)
-- Online results and health evolution tracking
-- Complaint management and follow-up
-- Home sampling requests
+## Tables (compatibles avec le module PHP « laboratoires »)
 
-### Back Office (Administration Area)
+| Table | Rôle |
+|---|---|
+| `laboratoires`, `analyses`, `laboratoire_analyse` | **Mêmes noms/colonnes que le module PHP** (+ colonnes d'horaires structurés, créneau, capacité, domicile, actif). Le module PHP peut continuer à lire/écrire la même base. |
+| `utilisateurs` | Comptes patients/admins (mot de passe scrypt salé, verrouillage, version de session) |
+| `rendez_vous`, `rendez_vous_analyses` | **Chaque rendez-vous est enregistré ici**, avec ses analyses et prix figés au moment de la réservation |
+| `reinitialisations_mdp` | Jetons « mot de passe oublié » (hachés SHA-256, 1 h, usage unique) |
+| `journal_securite` | Journal d'audit (connexions, échecs, verrouillages, suppressions…) |
 
-- Management of laboratories and medical analyses
-- Validation and management of time slots
-- Follow-up of patients' appointments
-- Management of notifications and automatic e-mail reminders
+Intégrité : un laboratoire qui a des rendez-vous **ne peut pas être supprimé** (clé étrangère `RESTRICT`) → on le masque.
+Réservation protégée contre la sur-réservation (transaction + verrou de ligne sur le laboratoire).
 
-## Tech Stack
+## Sécurité
 
-### Frontend
+- Requêtes SQL 100 % préparées (`?`) ; validation serveur de tous les champs ; échappement HTML côté client.
+- Mots de passe : scrypt + sel ; politique 8+ caractères lettres/chiffres.
+- **Verrouillage** du compte 15 min après 5 échecs + limitation de débit par IP ; tout est journalisé.
+- **Sessions révocables** : changement/réinitialisation de mot de passe, désactivation ou changement de rôle déconnectent immédiatement les autres appareils.
+- **Mot de passe oublié** : réponse identique que le compte existe ou non (pas d'énumération) ; jeton aléatoire 256 bits, seul son hash est stocké, valable 1 h, usage unique, invalidé après usage ; limites par IP et par e-mail.
+  - E-mails : configurez `SMTP_*` (et `npm install nodemailer`). Sans SMTP, le lien s'affiche dans la console du serveur (développement).
+  - Définissez `APP_URL` en production (sert à construire le lien).
+- **Vérification de suppression** (back-office) : aperçu de l'impact (rendez-vous liés, à venir…), saisie obligatoire du mot **SUPPRIMER**, contrôlée aussi par le serveur (HTTP 400 sinon), refus (409) si des données liées l'interdisent, suppression journalisée. Annulation par le patient : confirmation avant validation.
+- Cookies HttpOnly + SameSite (+ Secure en production), protection CSRF par contrôle d'origine, CSP stricte, `X-Frame-Options`, HSTS en production, upload d'images validé par signature (JPG/PNG/WEBP, 2 Mo), pas de secret dans le code (`SECRET` ou fichier généré).
 
-- HTML, CSS, Bootstrap, Tailwind CSS, JavaScript
+## Intégration du module laboratoires
 
-### Backend
+- Admin : **Laboratoires** (horaires, créneaux, capacité, domicile, coordonnées GPS, logo/photo, analyses + prix par laboratoire), **Analyses** (catalogue/catégories), exports CSV, statistiques (CA estimé, par labo/analyse), journal de sécurité.
+- Patient : catalogue d'analyses avec **comparaison des prix**, filtres (analyse, prix max, ville), tri prix/distance, **carte Leaflet**, **« près de moi »** (position calculée dans le navigateur, jamais envoyée au serveur), fiche laboratoire avec tarifs.
+- La réservation remplace le « panier » : on choisit 1 à 8 analyses d'un laboratoire, avec total estimé.
+- Non repris du module PHP : export PDF (remplacé par CSV) et rôle `responsable_labo`.
 
-- PHP (MVC architecture)
-- MySQL
+## Tests
 
-## Architecture
+    cd back && npm test      # nécessite Node ≥ 22.5 (SQLite intégré) ; ne touche pas à votre base MySQL
 
-MVC architecture: `Controllers`, `Models`, `Views` (partials, layout, pages), with a clear separation between the **Front Office** and the **Back Office**.
+Couvre l'API complète (réservations, conflits, courses simultanées, mot de passe oublié, verrouillage, suppressions, upload, sécurité).
 
-## Contributors
+## Personnaliser
 
-| Name | Module |
-|------|--------|
-| [Farah Ghanney](https://github.com/farah1300) | Appointments (Rendez-vous) |
-| Meriam Filali | Laboratories |
-| Iyed Mhadhbi | Results |
-| Amine Dorai | Complaints |
-| Ahmed Bnmakki | |
-| Yessine Ben Taleb | Home sampling |
-
-## Academic Context
-
-Developed at **Esprit School of Engineering – Tunisia**
-PW – 2A10 | 2026–2027
-
-## Getting Started
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/farah1300/Esprit-PW-2A10-2026-LabConnect.git
-   cd Esprit-PW-2A10-2026-LabConnect
-   ```
-
-2. If you use WAMP or XAMPP:
-
-   * Place the project in the `www` (WAMP) or `htdocs` (XAMPP) folder.
-   * Start **Apache** and **MySQL** from the WAMP/XAMPP interface.
-   * Open the project at [http://localhost/Esprit-PW-2A10-2026-LabConnect](http://localhost/Esprit-PW-2A10-2026-LabConnect).
-
-3. Check your PHP installation:
-
-   ```bash
-   php -v
-   ```
-
-### Appointments module (HTML/CSS prototype)
-
-The `labconnect-rdv/` folder contains the prototype of the **Appointments** module. Open `labconnect-rdv/index.html` in a browser to view it.
-
-- `front/`: `rdv_start`, `login`, `register`, `rdv_create`, `rdv_mine`, `rdv_detail`
-- `back/`: `rendezvous` (list with status filter), `rendezvous_form`, `rendezvous_detail`
-- `public/`: `css`, `js`, `img`
-
-Patient flow: **sign up** → **book an appointment** (analysis + time slot + optional prescription) → **My appointments** (status *En attente* until confirmed, QR code issued once confirmed, cancellation possible).
-
-## Acknowledgments
-
-We would like to thank **Esprit School of Engineering** and our professors and tutors for their guidance and support throughout this project.
+Couleurs (palette du logo) : variables `:root` de `front/css/lc.css` et `back/admin/admin.css` · police Poppins auto-hébergée (`front/fonts/poppins`).
+Coordonnées de contact : `front/js/lc.js` et `front/index.html` (valeurs d'exemple à remplacer).
+`front/_legacy/` : anciens fichiers du template, inutilisés (supprimables).

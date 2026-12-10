@@ -1,1 +1,3 @@
-back/node_modules/
+node_modules/
+data/.secret
+data/*.tmp
