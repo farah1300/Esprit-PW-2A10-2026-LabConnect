@@ -1,48 +1,44 @@
-# LabConnect
+# LabConnect (Architecture MVC)
 
-- `front/` : site patient (accueil, laboratoires, prise de rendez-vous, conseils)
-- `back/`  : espace admin (login + dashboard) + API + serveur
+Application Node.js (Express 4 + MySQL2 + bcryptjs) structurée en architecture MVC :
+
+- `server.js` : point d'entrée Express léger (middlewares, routeurs, démarrage)
+- `config/` : configuration (`env.js`), connexion base de données (`database.js`), schéma & données de démonstration (`schema.js`)
+- `controllers/` : contrôleurs par domaine (`AuthController.js`, `LabController.js`, `AppointmentController.js`, `AdminController.js`, `ViewController.js`)
+- `models/` : modèles d'accès aux données MySQL/SQLite (`UserModel.js`, `LabModel.js`, `AnalyseModel.js`, `AppointmentModel.js`, `NotificationModel.js`, `AuthModel.js`, `StatsModel.js`)
+- `middlewares/` : sécurité HTTP/CSRF, authentification, limitation de débit, validation d'upload, gestion d'erreurs
+- `routes/` : routeurs Express (`labRoutes.js`, `authRoutes.js`, `appointmentRoutes.js`, `adminRoutes.js`, `viewRoutes.js`, `index.js`)
+- `utils/` : règles métier pures (`domain.js`), hachage/signatures (`crypto.js`), envoi d'e-mails (`mailer.js`), helpers (`helpers.js`)
+- `views/front/` : pages HTML patient
+- `views/admin/` : pages HTML administration
+- `public/assets/` : fichiers statiques (`css/`, `js/`, `images/`, `fonts/`, `vendor/`, `admin/`, `uploads/laboratoires/`, `_legacy/`)
+- `sql/`, `data/`, `scripts/`, `uploads/ordonnances/`, `tests/`
 
 ## Lancer
 
-    cd back
-    npm install
-    npm start
+```bash
+npm install
+npm start
+```
 
 - Patient : http://localhost:3000
-- Admin   : http://localhost:3000/admin   (par défaut admin / admin123)
+- Admin   : http://localhost:3000/admin
 
-## Changer le mot de passe admin
+Sous Windows, vous pouvez aussi double-cliquer sur `start.bat` (et `reset-admin.bat` pour réinitialiser le compte administrateur).
 
-macOS / Linux :
+## Tests
 
-    ADMIN_USER=monuser ADMIN_PASSWORD=monmotdepasse SECRET=une-longue-chaine npm start
+```bash
+npm test          # tests/api.test.js (SQLite en mémoire)
+npm run test:rdv  # tests/rdv-integration.test.js
+```
+
+## Variables d'environnement
+
+Copiez `.env.example` en `.env` (chargé automatiquement par `config/env.js`) ou définissez les variables dans votre shell.
 
 Windows PowerShell :
 
-    $env:ADMIN_USER="monuser"; $env:ADMIN_PASSWORD="monmotdepasse"; $env:SECRET="une-longue-chaine"; npm start
-
-Les rendez-vous sont stockés dans `back/data/appointments.json`.
-
-## Personnaliser le contenu
-
-1. **Textes** : `front/index.html` (accueil), `front/conseil.html` (conseils), `front/connexion.html`.
-   Les noms des laboratoires, adresses et numéros de téléphone sont des **exemples** à remplacer par les vrais.
-2. **Images** (dans `front/images/`) :
-   - `logo.png`, `favicon.png`, `apple-touch-icon.png` : logo LabConnect (fond transparent)
-   - `slider1.jpg`, `slider2.jpg`, `slider3.jpg` : carrousel de l'accueil (1600x900)
-   - `lab-1.jpg`, `lab-2.jpg`, `lab-3.jpg` : cartes des laboratoires (800x500)
-   - `appointment-image.jpg` : section rendez-vous ; `conseil-image.jpg` : page conseils
-3. **Couleurs et polices** : variables `:root` en haut de `front/css/labconnect.css`.
-4. **Carte** : requête de l'iframe Google Maps dans `front/index.html`.
-5. **Espace admin** : styles dans `back/admin/admin.css`, logique dans `back/admin/admin.js`.
-
-Les listes « Laboratoire » et « Type d'examen » du formulaire de rendez-vous sont dans
-`front/index.html` (balises `<select id="labo">` et `<select id="exam">`).
-
-### Organisation des fichiers
-
-- `front/css/tooplate-style.css` : structure de base du template.
-- `front/css/labconnect.css` : thème LabConnect (couleurs, composants, responsive).
-- `front/js/custom.js` : préloader, navigation, carrousel, smooth scroll et formulaire.
-- `back/server.js` : API Express et protection de l'espace admin.
+```powershell
+$env:ADMIN_USER="monuser"; $env:ADMIN_PASSWORD="monmotdepasse"; $env:SECRET="une-longue-chaine"; npm start
+```
