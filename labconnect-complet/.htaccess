@@ -1,0 +1,6 @@
+# Apache ne sert que index.php (redirection vers Node) : le code, .env, data/ et uploads/ restent privés.
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(index\.php)?$ - [L]
+RewriteRule ^ - [F,L]

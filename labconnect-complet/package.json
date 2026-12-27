@@ -1,0 +1,21 @@
+{
+  "name": "labconnect",
+  "version": "1.0.0",
+  "description": "LabConnect (Express MVC + MySQL2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/api.test.js",
+    "test:rdv": "node tests/rdv-integration.test.js",
+    "test:resultats": "node tests/resultats.test.js",
+    "test:labo": "node tests/laboratoires.test.js",
+    "demo": "node scripts/demo.js",
+    "reset-admin": "node scripts/reset-admin.js",
+    "migrate-json": "node scripts/migrate-json.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}
