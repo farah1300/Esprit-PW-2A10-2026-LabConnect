@@ -1,104 +1,83 @@
-# LabConnect - Medical Analysis Management Platform
+# LabConnect (Architecture MVC)
 
-## Overview
+Application Node.js (Express 4 + MySQL2 + bcryptjs) structurée en architecture MVC :
 
-This project was developed as part of the **PW (Projet Technologies Web)** – 2nd Year Engineering Program at **Esprit School of Engineering** (Academic Year 2026–2027).
+- `server.js` : point d'entrée Express léger (middlewares, routeurs, démarrage)
+- `config/` : configuration (`env.js`), connexion base de données (`database.js`), schéma & données de démonstration (`schema.js`)
+- `controllers/` : contrôleurs par domaine (`AuthController.js`, `LabController.js`, `AppointmentController.js`, `AdminController.js`, `ViewController.js`)
+- `models/` : modèles d'accès aux données MySQL/SQLite (`UserModel.js`, `LabModel.js`, `AnalyseModel.js`, `AppointmentModel.js`, `NotificationModel.js`, `AuthModel.js`, `StatsModel.js`)
+- `middlewares/` : sécurité HTTP/CSRF, authentification, limitation de débit, validation d'upload, gestion d'erreurs
+- `routes/` : routeurs Express (`labRoutes.js`, `authRoutes.js`, `appointmentRoutes.js`, `adminRoutes.js`, `viewRoutes.js`, `index.js`)
+- `utils/` : règles métier pures (`domain.js`), hachage/signatures (`crypto.js`), envoi d'e-mails (`mailer.js`), helpers (`helpers.js`)
+- `views/front/` : pages HTML patient
+- `views/admin/` : pages HTML administration
+- `public/assets/` : fichiers statiques (`css/`, `js/`, `images/`, `fonts/`, `vendor/`, `admin/`, `uploads/laboratoires/`, `_legacy/`)
+- `sql/`, `data/`, `scripts/`, `uploads/ordonnances/`, `tests/`
 
-LabConnect is a web platform that supports the patient before, during and after a medical analysis: laboratory search, appointment booking, online results with health tracking, notifications and complaints.
+## Lancer
 
-- **Goal**: simplify the patient journey and the management of laboratories.
-- **Problem solved**: avoid unnecessary travel and waiting by letting patients compare laboratories, book a time slot and consult their results online.
+```bash
+npm install
+npm start
+```
 
-## Table of Contents
+- Patient : http://localhost:3000
+- Admin   : http://localhost:3000/admin
 
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Contributors](#contributors)
-- [Academic Context](#academic-context)
-- [Getting Started](#getting-started)
-- [Acknowledgments](#acknowledgments)
+Sous Windows, vous pouvez aussi double-cliquer sur `start.bat` (et `reset-admin.bat` pour réinitialiser le compte administrateur).
 
-## Features
+## Tests
 
-### Front Office (Patient Area)
+```bash
+npm test          # tests/api.test.js (SQLite en mémoire)
+npm run test:rdv  # tests/rdv-integration.test.js
+```
 
-- Laboratory search and price comparison
-- Appointment booking by time slot (with QR code)
-- Online results and health evolution tracking
-- Complaint management and follow-up
-- Home sampling requests
+```bash
+npm run test:labo # tests/laboratoires.test.js (panier + règles laboratoires)
+```
 
-### Back Office (Administration Area)
+## Module Laboratoires & Analyses (intégré)
 
-- Management of laboratories and medical analyses
-- Validation and management of time slots
-- Follow-up of patients' appointments
-- Management of notifications and automatic e-mail reminders
+Porté du module PHP vers l'architecture MVC Node du projet. Le CSS du template n'est pas modifié : les nouvelles pages réutilisent ses classes.
 
-## Tech Stack
+| Couche | Nouveaux fichiers | Fichiers complétés |
+|---|---|---|
+| Modèles | `PanierModel.js` | `LabModel.js`, `AnalyseModel.js` |
+| Contrôleurs | `PanierController.js` | `AdminController.js`, `AppointmentController.js` |
+| Routes | `panierRoutes.js` | `index.js`, `adminRoutes.js` |
+| Vues / JS | `panier.html`, `lc-panier.js` | `analyses.html`, `laboratoire.html`, `admin/index.html`, `lc.js`, `lc-sidebar.js`, `lc-analyses.js`, `lc-labs.js`, `lc-booking.js`, `admin.js` |
+| Base | tables `panier_analyses`, `historique_prix` | `laboratoires.version`, `analyses.a_jeun`, `analyses.actif` (ajoutées au démarrage) |
 
-### Frontend
+| Règle | Pourquoi | Où |
+|---|---|---|
+| Panier enregistré par patient, sans doublon, 8 analyses au maximum | limite d'un rendez-vous ; une analyse ne se fait pas deux fois sur un prélèvement | `PanierController`, clé primaire de `panier_analyses` |
+| On réserve dans un laboratoire qui propose tout le panier | un seul déplacement, un seul prélèvement | `PanierModel.compareLabs` |
+| Le panier se termine en rendez-vous ; les analyses réservées en sortent | pas de deuxième circuit de commande à côté des rendez-vous | `AppointmentController.createAppointment` |
+| Tarif changé pendant la réservation : confirmation du nouveau total | le patient accepte le prix réel, relu en base | idem (`expectedTotal`) |
+| Écart de tarif de plus de 50 % à confirmer | virgule mal placée (12 → 120) | `AdminController.updateLab` |
+| Historique des tarifs | savoir quand et par qui un prix a changé | `LabModel.setLabAnalyses` |
+| Deux admins sur le même laboratoire : le second est refusé | ne pas effacer le travail du premier | `LabModel.updateLab` (colonne `version`) |
+| Un laboratoire actif propose au moins une analyse active | pas de fiche vide côté patient | `AdminController.parseAndValidateLab` |
+| Une analyse peut être désactivée au lieu d'être supprimée | retrait réversible | `analyses.actif` |
+| Désactiver un laboratoire signale ses rendez-vous à venir | prévenir les patients déjà engagés | `AdminController.updateLab` |
 
-- HTML, CSS, Bootstrap, Tailwind CSS, JavaScript
+## Interface patient : thème clair
 
-### Backend
+Tout le design patient est dans **un seul fichier**, `public/assets/css/lc-patient.css`, chargé en dernier par les 11 pages de `views/front`. Les autres CSS ne sont pas modifiés. L'admin ne charge pas ce fichier et garde son design sombre.
 
-- PHP (MVC architecture)
-- MySQL
+- **Changer une couleur** : modifier les variables `--pt-…` en haut du fichier.
+- **Police** : Poppins uniquement (400, 500, 600, 700), hébergée dans `assets/fonts/poppins` (licence OFL). Aucun appel à Google Fonts côté patient, donc pas de changement de la Content Security Policy.
+- **Revenir à l'ancien design** : retirer la ligne `lc-patient.css` des pages.
+- **Effet du curseur** : `lc-cursor.js` donne la position du curseur à la carte survolée, `lc-patient.css` (section 16) dessine la lumière. Même principe que `admin.js`.
+- **Autres scripts touchés** : `custom.js` (compteur du panier et carrousel sur l'accueil connecté) et `lc.js` (lien « Services » du menu).
 
-## Architecture
+## Variables d'environnement
 
-MVC architecture: `Controllers`, `Models`, `Views` (partials, layout, pages), with a clear separation between the **Front Office** and the **Back Office**.
+Copiez `.env.example` en `.env` (chargé automatiquement par `config/env.js`) ou définissez les variables dans votre shell.
 
-## Contributors
+Windows PowerShell :
 
-| Name | Module |
-|------|--------|
-| [Farah Ghanney](https://github.com/farah1300) | Appointments (Rendez-vous) |
-| Meriam Filali | Laboratories |
-| Iyed Mhadhbi | Results |
-| Amine Dorai | Complaints |
-| Ahmed Bnmakki | |
-| Yessine Ben Taleb | Home sampling |
-
-## Academic Context
-
-Developed at **Esprit School of Engineering – Tunisia**
-PW – 2A10 | 2026–2027
-
-## Getting Started
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/farah1300/Esprit-PW-2A10-2026-LabConnect.git
-   cd Esprit-PW-2A10-2026-LabConnect
-   ```
-
-2. If you use WAMP or XAMPP:
-
-   * Place the project in the `www` (WAMP) or `htdocs` (XAMPP) folder.
-   * Start **Apache** and **MySQL** from the WAMP/XAMPP interface.
-   * Open the project at [http://localhost/Esprit-PW-2A10-2026-LabConnect](http://localhost/Esprit-PW-2A10-2026-LabConnect).
-
-3. Check your PHP installation:
-
-   ```bash
-   php -v
-   ```
-
-### Appointments module (HTML/CSS prototype)
-
-The `labconnect-rdv/` folder contains the prototype of the **Appointments** module. Open `labconnect-rdv/index.html` in a browser to view it.
-
-- `front/`: `rdv_start`, `login`, `register`, `rdv_create`, `rdv_mine`, `rdv_detail`
-- `back/`: `rendezvous` (list with status filter), `rendezvous_form`, `rendezvous_detail`
-- `public/`: `css`, `js`, `img`
-
-Patient flow: **sign up** → **book an appointment** (analysis + time slot + optional prescription) → **My appointments** (status *En attente* until confirmed, QR code issued once confirmed, cancellation possible).
-
-## Acknowledgments
-
-We would like to thank **Esprit School of Engineering** and our professors and tutors for their guidance and support throughout this project.
+```powershell
+$env:ADMIN_USER="monuser"; $env:ADMIN_PASSWORD="monmotdepasse"; $env:SECRET="une-longue-chaine"; npm start
+```
