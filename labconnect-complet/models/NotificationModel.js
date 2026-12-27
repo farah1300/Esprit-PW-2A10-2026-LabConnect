@@ -6,10 +6,10 @@
 const db = require('../config/database');
 const { nowSql, toIso } = require('../utils/domain');
 
-async function createNotification(rdvId, userId, message, x = db) {
+async function createNotification(rdvId, userId, message, x = db, resultId = null) {
   const r = await x.exec(
-    'INSERT INTO notifications (id_rdv, id_utilisateur, message, lu, date_envoi) VALUES (?, ?, ?, 0, ?)',
-    [rdvId, userId || null, String(message).slice(0, 255), nowSql()]
+    'INSERT INTO notifications (id_rdv, id_utilisateur, message, lu, date_envoi, id_resultat) VALUES (?, ?, ?, 0, ?, ?)',
+    [rdvId, userId || null, String(message).slice(0, 255), nowSql(), resultId]
   );
   return r.insertId;
 }
@@ -27,6 +27,7 @@ async function listNotificationsForUser(userId) {
   return rows.map((n) => ({
     id: n.id_notification,
     rdvId: n.id_rdv,
+    resultId: n.id_resultat || null,
     message: n.message,
     read: !!n.lu,
     sentAt: toIso(n.date_envoi),

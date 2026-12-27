@@ -155,7 +155,8 @@ async function userImpact(id, today) {
     "SELECT COUNT(*) AS c FROM rendez_vous WHERE id_utilisateur = ? AND statut NOT IN ('annulé', 'refusé') AND date_rdv >= ?",
     [id, today]
   );
-  return { appointments: a.c, upcoming: u.c };
+  const [r] = await db.query('SELECT COUNT(*) AS c FROM resultats res JOIN rendez_vous rv ON rv.id_rdv = res.id_rdv WHERE rv.id_utilisateur = ?', [id]);
+  return { appointments: a.c, upcoming: u.c, results: r.c };
 }
 
 async function getUserWithAppointments(id) {

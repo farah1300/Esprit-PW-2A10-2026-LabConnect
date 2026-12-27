@@ -10,7 +10,7 @@ const { getLab } = require('./LabModel');
 
 const ph = (n) => Array(n).fill('?').join(',');
 
-const APPT_SELECT = 'SELECT r.*, l.nom AS labo FROM rendez_vous r JOIN laboratoires l ON l.id_laboratoire = r.id_laboratoire';
+const APPT_SELECT = 'SELECT r.*, l.nom AS labo, (SELECT COUNT(*) FROM resultats res WHERE res.id_rdv = r.id_rdv) AS nb_resultats FROM rendez_vous r JOIN laboratoires l ON l.id_laboratoire = r.id_laboratoire';
 const APPT_COLS = {
   labId: 'id_laboratoire',
   name: 'nom_patient',
@@ -56,6 +56,7 @@ async function toAppts(rows, x = db) {
       status: r.statut,
       isNew: !!r.nouveau,
       cancelledBy: r.annule_par || null,
+      resultsCount: Number(r.nb_resultats || 0),
       createdAt: toIso(r.cree_le),
       updatedAt: toIso(r.modifie_le)
     };
