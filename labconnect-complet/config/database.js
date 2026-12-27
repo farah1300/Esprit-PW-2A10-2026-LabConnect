@@ -7,6 +7,8 @@
    ============================================================ */
 'use strict';
 
+require('./env');   /* charge .env : les scripts (reset-admin, demo, migrate-json) utilisent la même base que le serveur */
+
 const DRIVER = (process.env.DB_DRIVER || 'mysql').toLowerCase() === 'sqlite' ? 'sqlite' : 'mysql';
 let impl = null;
 

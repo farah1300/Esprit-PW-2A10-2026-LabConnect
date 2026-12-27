@@ -82,6 +82,39 @@ function ddl(userPk = 'id_utilisateur') {
       CONSTRAINT fk_hp_laboratoire FOREIGN KEY (id_laboratoire) REFERENCES laboratoires(id_laboratoire) ON DELETE CASCADE,
       CONSTRAINT fk_hp_analyse FOREIGN KEY (id_analyse) REFERENCES analyses(id_analyse) ON DELETE CASCADE,
       CONSTRAINT fk_hp_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateurs(${userPk}) ON DELETE SET NULL
+    )${ENG}`,
+    /* Module Résultats : un résultat par analyse d'un rendez-vous confirmé.
+       Le patient, le laboratoire et la date viennent du rendez-vous : ils ne sont pas recopiés ici. */
+    `CREATE TABLE IF NOT EXISTS medecins (
+      id_medecin ${PK}, nom VARCHAR(100) NOT NULL UNIQUE, specialite VARCHAR(100) NOT NULL DEFAULT ''
+    )${ENG}`,
+    `CREATE TABLE IF NOT EXISTS resultats (
+      id_resultat ${PK}, id_rdv INT NOT NULL, id_analyse INT NULL, analyse VARCHAR(120) NOT NULL, medecin VARCHAR(100) NOT NULL,
+      titre VARCHAR(120) NOT NULL, compte_rendu TEXT NOT NULL, statut VARCHAR(20) NOT NULL DEFAULT 'brouillon', montant DECIMAL(8,2) NOT NULL,
+      cree_le DATETIME NOT NULL, valide_le DATETIME NULL, publie_le DATETIME NULL, critique_confirme_le DATETIME NULL, critique_confirme_par INT NULL,
+      CONSTRAINT uq_resultat_analyse UNIQUE (id_rdv, id_analyse),
+      CONSTRAINT fk_res_rdv FOREIGN KEY (id_rdv) REFERENCES rendez_vous(id_rdv) ON DELETE RESTRICT,
+      CONSTRAINT fk_res_analyse FOREIGN KEY (id_analyse) REFERENCES analyses(id_analyse) ON DELETE SET NULL,
+      CONSTRAINT fk_res_confirme FOREIGN KEY (critique_confirme_par) REFERENCES utilisateurs(${userPk}) ON DELETE SET NULL
+    )${ENG}`,
+    `CREATE TABLE IF NOT EXISTS valeurs_resultat (
+      id ${PK}, id_resultat INT NOT NULL, parametre VARCHAR(80) NOT NULL, valeur DECIMAL(10,3) NOT NULL, unite VARCHAR(20) NOT NULL DEFAULT '',
+      ref_min DECIMAL(10,3) NULL, ref_max DECIMAL(10,3) NULL, critique_min DECIMAL(10,3) NULL, critique_max DECIMAL(10,3) NULL,
+      CONSTRAINT fk_val_resultat FOREIGN KEY (id_resultat) REFERENCES resultats(id_resultat) ON DELETE CASCADE
+    )${ENG}`,
+    `CREATE TABLE IF NOT EXISTS corrections_resultat (
+      id_resultat INT NOT NULL PRIMARY KEY, medecin VARCHAR(100) NOT NULL, titre VARCHAR(120) NOT NULL, compte_rendu TEXT NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'brouillon', valide_le DATETIME NULL,
+      CONSTRAINT fk_cor_resultat FOREIGN KEY (id_resultat) REFERENCES resultats(id_resultat) ON DELETE CASCADE
+    )${ENG}`,
+    `CREATE TABLE IF NOT EXISTS paiements (
+      id_resultat INT NOT NULL PRIMARY KEY, montant DECIMAL(8,2) NOT NULL, mode VARCHAR(20) NOT NULL DEFAULT 'demo', paye_le DATETIME NOT NULL,
+      CONSTRAINT fk_pay_resultat FOREIGN KEY (id_resultat) REFERENCES resultats(id_resultat) ON DELETE RESTRICT
+    )${ENG}`,
+    `CREATE TABLE IF NOT EXISTS partages_resultat (
+      id_partage ${PK}, id_resultat INT NOT NULL, jeton_hash CHAR(64) NOT NULL UNIQUE, destinataire VARCHAR(100) NOT NULL,
+      cree_le DATETIME NOT NULL, expire_le DATETIME NOT NULL, revoque_le DATETIME NULL, consultations INT NOT NULL DEFAULT 0, derniere_consultation DATETIME NULL,
+      CONSTRAINT fk_par_resultat FOREIGN KEY (id_resultat) REFERENCES resultats(id_resultat) ON DELETE CASCADE
     )${ENG}`
   ];
 }
@@ -101,7 +134,10 @@ const EXTRA_COLUMNS = [
   ['analyses', 'a_jeun', 'TINYINT NOT NULL DEFAULT 0'],
   ['analyses', 'actif', 'TINYINT NOT NULL DEFAULT 1'],
   ['rendez_vous', 'ordonnance', 'VARCHAR(255) NULL'],
-  ['rendez_vous', 'motif_refus', 'VARCHAR(255) NULL']
+  ['rendez_vous', 'motif_refus', 'VARCHAR(255) NULL'],
+  /* Les notifications et le journal existants servent aussi aux résultats */
+  ['notifications', 'id_resultat', 'INT NULL'],
+  ['journal_securite', 'id_resultat', 'INT NULL']
 ];
 
 const INDEXES = [
@@ -111,7 +147,9 @@ const INDEXES = [
   'CREATE INDEX idx_notif_user_lu ON notifications (id_utilisateur, lu)',
   'CREATE INDEX idx_notif_rdv ON notifications (id_rdv)',
   'CREATE INDEX idx_journal_date ON journal_securite (cree_le)',
-  'CREATE INDEX idx_creneau_date ON creneau (date_creneau, statut)'
+  'CREATE INDEX idx_creneau_date ON creneau (date_creneau, statut)',
+  'CREATE INDEX idx_resultat_statut ON resultats (statut)',
+  'CREATE INDEX idx_journal_resultat ON journal_securite (id_resultat)'
 ];
 
 const SAMPLE_LABS = [
