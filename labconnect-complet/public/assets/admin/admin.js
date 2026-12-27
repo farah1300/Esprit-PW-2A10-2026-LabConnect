@@ -193,7 +193,7 @@ if ($('admin-sidebar-close')) $('admin-sidebar-close').addEventListener('click',
 if ($('admin-sidebar-backdrop')) $('admin-sidebar-backdrop').addEventListener('click', closeAdminSidebar);
 
 /* === View Transitions (pop, slide, rise, out) === */
-const PANELS = ['dashboard', 'appointments', 'calendar', 'labs', 'analyses', 'users', 'audit'];
+const PANELS = ['dashboard', 'appointments', 'calendar', 'labs', 'analyses', 'users', 'audit', 'results', 'payments'];
 const PANEL_TITLES = {
   dashboard: 'Vue d’ensemble',
   appointments: 'Rendez-vous',
@@ -201,7 +201,9 @@ const PANEL_TITLES = {
   labs: 'Laboratoires',
   analyses: 'Analyses',
   users: 'Utilisateurs',
-  audit: 'Journal d’audit'
+  audit: 'Journal d’audit',
+  results: 'Résultats',
+  payments: 'Paiements'
 };
 
 function switchTab(tab, opts = {}) {
@@ -229,6 +231,8 @@ function switchTab(tab, opts = {}) {
       renderCalendar();
     } else if (tab === 'audit') {
       loadAudit();
+    } else if (tab === 'results' || tab === 'payments') {
+      loadResults();
     }
     if (typeof opts.onAfter === 'function') opts.onAfter();
   };
@@ -313,6 +317,12 @@ if ($('global-search')) {
     } else if (activeTab === 'users') {
       $('uq').value = val;
       renderUsers();
+    } else if (activeTab === 'results') {
+      $('rq').value = val;
+      renderResults();
+    } else if (activeTab === 'payments') {
+      $('pq').value = val;
+      renderPayments();
     } else {
       $('q').value = val;
       if (activeTab !== 'appointments' && val.trim().length > 0) {
@@ -487,6 +497,7 @@ async function load() {
     renderAnalyses();
     loadChecks().catch(() => {});
     renderUsers();
+    loadResults();
     updateHeroSubtitle();
 
     if (activeTab === 'dashboard' && latestStats) {
@@ -1161,7 +1172,9 @@ function renderAppointments() {
 
   $('rows').innerHTML = list.map((a) => {
     const statusClass = statusClasses[a.status] || '';
-    const active = a.status === 'en attente' || a.status === 'confirmé';
+    /* Un rendez-vous qui a des résultats est figé */
+    const active = (a.status === 'en attente' || a.status === 'confirmé') && !a.resultsCount;
+    const resultReady = a.status === 'confirmé' && a.userId && a.date <= todayIsoLocal() && a.resultsCount < a.analyses.length;
     const ordHref = safeUrl(a.ordonnanceUrl);
     return `
       <tr>
@@ -1176,6 +1189,7 @@ function renderAppointments() {
           <small>${esc(a.labo)}</small>
           ${a.domicile ? '<span class="tag">À domicile</span>' : ''}
           ${a.isNew ? '<span class="tag">Nouveau</span>' : ''}
+          ${a.resultsCount ? `<span class="tag">${Number(a.resultsCount)} résultat(s)</span>` : ''}
         </td>
         <td>
           ${esc(a.exam)}
@@ -1192,7 +1206,8 @@ function renderAppointments() {
           ${active ? `<button class="act edit" data-id="${Number(a.id)}" data-act="reschedule">Horaire</button>` : ''}
           ${active ? `<button class="act edit" data-id="${Number(a.id)}" data-act="edit">Modifier</button>` : ''}
           ${active ? `<button class="act ko" data-id="${Number(a.id)}" data-act="cancel">Annuler</button>` : ''}
-          <button class="act del" data-id="${Number(a.id)}" data-act="delete">Supprimer</button>
+          ${resultReady ? `<button class="act ok" data-new-result="${Number(a.id)}">Saisir un résultat</button>` : ''}
+          ${a.resultsCount ? `<button class="act" data-show-results="${esc(a.email)}">Voir les résultats</button>` : `<button class="act del" data-id="${Number(a.id)}" data-act="delete">Supprimer</button>`}
         </td>
       </tr>`;
   }).join('');
@@ -1780,6 +1795,20 @@ $('rows-users-without').addEventListener('click', handleUserTableClick);
 /* ============================================================
    VIEW 7 : JOURNAL D'AUDIT
    ============================================================ */
+/* Libellés lisibles des actions du journal */
+const AUDIT_LABELS = {
+  login_success: 'Connexion', login_failed: 'Échec de connexion', account_locked: 'Compte verrouillé', register: 'Inscription',
+  password_reset_requested: 'Réinitialisation demandée', password_reset_completed: 'Mot de passe réinitialisé', user_deleted: 'Compte supprimé',
+  appointment_created: 'Rendez-vous créé', appointment_cancelled: 'Rendez-vous annulé', appointment_deleted: 'Rendez-vous supprimé',
+  lab_created: 'Laboratoire créé', lab_updated: 'Laboratoire modifié', lab_activated: 'Laboratoire activé', lab_deactivated: 'Laboratoire désactivé', lab_deleted: 'Laboratoire supprimé',
+  analyse_created: 'Analyse créée', analyse_updated: 'Analyse modifiée', analyse_activated: 'Analyse activée', analyse_deactivated: 'Analyse désactivée', analyse_deleted: 'Analyse supprimée',
+  result_created: 'Résultat créé', result_updated: 'Résultat modifié', result_validated: 'Résultat validé', result_critical_confirmed: 'Valeur critique confirmée',
+  result_published: 'Résultat publié', result_correction: 'Correction préparée', result_deleted: 'Résultat supprimé', result_paid: 'Résultat payé',
+  result_shared: 'Résultat partagé', result_share_viewed: 'Partage consulté', result_share_revoked: 'Partage révoqué', payment_reminder: 'Relance de paiement',
+  doctor_created: 'Médecin ajouté', doctor_deleted: 'Médecin retiré'
+};
+const auditLabel = (action) => AUDIT_LABELS[action] || action;
+
 async function loadAudit() {
   try {
     const d = await api('/api/admin/audit?limit=150');
@@ -1788,7 +1817,7 @@ async function loadAudit() {
     $('rows-audit').innerHTML = items.map((i) => `
       <tr>
         <td>${esc(new Date(i.createdAt).toLocaleString('fr-FR'))}</td>
-        <td><b>${esc(i.action)}</b></td>
+        <td><b>${esc(auditLabel(i.action))}</b></td>
         <td>${esc(i.user || '—')}</td>
         <td>${esc(i.details || '—')}</td>
         <td><small>${esc(i.ip || '')}</small></td>

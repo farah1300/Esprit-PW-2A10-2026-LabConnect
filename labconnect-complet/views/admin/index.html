@@ -33,6 +33,8 @@
     <symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
     <symbol id="logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
     <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   </svg>
@@ -76,6 +78,16 @@
             <svg class="i"><use href="#cal"/></svg>
             <span class="lbl">Calendrier</span>
             <span class="nav-badge" id="tab-count-cal">0</span>
+          </button>
+          <button type="button" class="nav tab-btn" id="tab-btn-results" data-tab="results" role="tab" aria-selected="false">
+            <svg class="i"><use href="#file"/></svg>
+            <span class="lbl">Résultats</span>
+            <span class="nav-badge" id="tab-count-results">0</span>
+          </button>
+          <button type="button" class="nav tab-btn" id="tab-btn-payments" data-tab="payments" role="tab" aria-selected="false">
+            <svg class="i"><use href="#card"/></svg>
+            <span class="lbl">Paiements</span>
+            <span class="nav-badge" id="tab-count-payments">0</span>
           </button>
           <button type="button" class="nav tab-btn" id="tab-btn-labs" data-tab="labs" role="tab" aria-selected="false">
             <svg class="i"><use href="#building"/></svg>
@@ -259,6 +271,22 @@
             <p class="muted">Laboratoires et analyses à corriger</p>
             <div id="dash-checks"></div>
           </article>
+        </div>
+
+        <!-- Résultats et paiements : rempli par admin-synthese.js -->
+        <div class="table-section" id="dash-results">
+          <div class="section-head"><h2>Résultats &amp; paiements</h2><small>Cliquez sur un chiffre pour ouvrir les dossiers concernés</small></div>
+          <div class="stats">
+            <button type="button" class="stat w" data-open-results="brouillon"><small>À valider</small><div data-count="brouillon">0</div></button>
+            <button type="button" class="stat" data-open-results="valide"><small>À publier</small><div data-count="valide">0</div></button>
+            <button type="button" class="stat k" data-open-results="critique"><small>Critiques à confirmer</small><div data-count="critique">0</div></button>
+            <button type="button" class="stat o" data-open-payments="impaye"><small>À encaisser</small><div class="stat-money" data-count="impaye">0</div></button>
+          </div>
+          <div class="dash-grid duo">
+            <article class="dash-card"><h3>À traiter en priorité</h3><p class="muted">Les 5 dossiers les plus urgents</p><ul class="lignes" id="dash-todo"></ul></article>
+            <article class="dash-card"><h3>Activité récente</h3><p class="muted">Dernières publications et derniers paiements</p><ul class="lignes" id="dash-activity"></ul></article>
+            <article class="dash-card large"><h3>Patients à suivre</h3><p class="muted">Tendance projetée à 90 jours : indicative, sans valeur de diagnostic</p><ul class="lignes" data-liste="suivre"></ul></article>
+          </div>
         </div>
       </section>
 
@@ -568,6 +596,221 @@
           <div class="empty" id="empty-audit">Aucun événement enregistré.</div>
         </div>
       </section>
+
+      <!-- ========================================================
+           VIEW 8 : RÉSULTATS D'ANALYSES
+           ======================================================== -->
+      <section class="view" id="panel-results" role="tabpanel" aria-labelledby="tab-btn-results">
+        <div class="hero">
+          <div>
+            <div class="date">DOSSIERS MÉDICAUX</div>
+            <h1>Résultats</h1>
+            <p class="sub">Saisissez, validez puis publiez les résultats des rendez-vous confirmés.</p>
+          </div>
+          <div class="btns">
+            <button type="button" class="btn" data-add-doctor><svg class="i"><use href="#users"/></svg>Ajouter un médecin</button>
+            <button type="button" class="btn primary" data-new-result="0">
+              <svg class="i"><use href="#plus"/></svg>Nouveau résultat
+            </button>
+          </div>
+        </div>
+
+        <div class="seg res-seg" id="res-seg" role="group" aria-label="Affichage des résultats">
+          <button type="button" class="on" data-res-view="res-list" aria-pressed="true">Dossiers</button>
+          <button type="button" data-res-view="res-circuit" aria-pressed="false">Circuit de validation</button>
+          <button type="button" data-res-view="res-patients" aria-pressed="false">Par patient</button>
+          <button type="button" data-res-view="res-doctors" aria-pressed="false">Médecins</button>
+          <button type="button" data-res-view="res-stats" aria-pressed="false">Statistiques</button>
+        </div>
+
+        <div id="res-list">
+        <div class="stats">
+          <div class="stat w"><small>À valider</small><div data-count="brouillon">0</div></div>
+          <div class="stat"><small>À publier</small><div data-count="valide">0</div></div>
+          <div class="stat o"><small>Publiés</small><div data-count="publie">0</div></div>
+          <div class="stat k"><small>Critiques à confirmer</small><div data-count="critique">0</div></div>
+        </div>
+
+        <div class="alert-bar" id="res-pending" hidden>
+          <span id="res-pending-text"></span>
+          <button type="button" class="act edit" data-new-result="0">Saisir un résultat</button>
+        </div>
+
+        <div class="bar">
+          <input id="rq" placeholder="Rechercher (patient, titre, analyse, médecin)…" aria-label="Rechercher un résultat" maxlength="150">
+          <select id="rst" aria-label="Filtrer par étape">
+            <option value="">Toutes les étapes</option>
+            <option value="brouillon">À valider</option>
+            <option value="valide">À publier</option>
+            <option value="publie">Publiés</option>
+            <option value="critique">Critiques à confirmer</option>
+            <option value="alerte">Saisie douteuse</option>
+            <option value="hors">Valeurs hors norme</option>
+          </select>
+          <select id="rpay" aria-label="Filtrer par paiement">
+            <option value="">Tous les paiements</option>
+            <option value="paye">Payés</option>
+            <option value="impaye">À encaisser</option>
+            <option value="facturer">À facturer (non publiés)</option>
+          </select>
+          <select id="rdoc" aria-label="Filtrer par médecin"></select>
+          <button type="button" class="btn sm" id="r-csv">Exporter CSV</button>
+        </div>
+
+        <div class="alert-bar" id="r-bulk" hidden>
+          <span id="r-bulk-text"></span>
+          <button type="button" class="act ok" data-bulk="valider">Valider</button>
+          <button type="button" class="act ok" data-bulk="publier">Publier</button>
+          <button type="button" class="act warn" data-bulk="relancer">Relancer le paiement</button>
+          <button type="button" class="act" data-bulk="">Tout décocher</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><input type="checkbox" id="r-all" aria-label="Cocher tous les résultats affichés"></th>
+                <th scope="col">Patient</th>
+                <th scope="col">Résultat</th>
+                <th scope="col">Étape</th>
+                <th scope="col">Frais</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows-results"></tbody>
+          </table>
+          <div class="empty" id="empty-results">Aucun résultat.</div>
+        </div>
+
+        </div>
+
+        <!-- Circuit de validation (admin-circuit.js) -->
+        <div id="res-circuit" hidden>
+          <div class="circuit-tete">
+            <details>
+              <summary>Comment ça marche ?</summary>
+              <p>Glissez une carte vers la colonne suivante, ou utilisez ses boutons. Les dossiers les plus urgents sont en haut : valeur critique à confirmer, puis alertes, valeurs hors norme et ancienneté.</p>
+              <p>Une alerte signale une saisie douteuse : forte variation depuis l’analyse précédente, valeur improbable, unité ou référence différente.</p>
+            </details>
+            <button type="button" class="btn primary sm" id="k-lot">Valider les dossiers sans alerte</button>
+          </div>
+          <div class="kanban">
+            <section data-etape="brouillon" aria-labelledby="k-t1"><h3 id="k-t1">À valider <span class="nav-badge">0</span></h3><ul></ul></section>
+            <section data-etape="valide" aria-labelledby="k-t2"><h3 id="k-t2">À publier <span class="nav-badge">0</span></h3><ul></ul></section>
+            <section data-etape="publie" aria-labelledby="k-t3"><h3 id="k-t3">Publiés, 30 derniers jours <span class="nav-badge">0</span></h3><ul></ul></section>
+          </div>
+        </div>
+
+        <!-- Médecins (admin-medecins.js) -->
+        <div id="res-doctors" hidden>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Médecin</th><th scope="col">Spécialité</th><th scope="col">Résultats</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="rows-doctors"></tbody>
+          </table><div class="empty" id="empty-doctors">Aucun médecin : ajoutez le premier.</div></div>
+        </div>
+
+        <!-- Un patient par ligne (admin-synthese.js) -->
+        <div id="res-patients" hidden>
+          <div class="bar">
+            <input id="ptq" placeholder="Rechercher un patient (nom, e-mail)…" aria-label="Rechercher un patient" maxlength="150">
+            <select id="ptf" aria-label="Filtrer les patients">
+              <option value="">Tous les patients</option>
+              <option value="du">Avec des frais à régler</option>
+              <option value="hors">Avec des valeurs hors norme</option>
+            </select>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">Patient</th><th scope="col">Résultats</th><th scope="col">Hors norme</th><th scope="col">Reste à payer</th><th scope="col">Payé</th><th scope="col">Dernier prélèvement</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="rows-patients"></tbody>
+          </table><div class="empty" id="empty-patients">Aucun patient ne correspond.</div></div>
+        </div>
+
+        <!-- Statistiques des résultats (portées du module PHP LabConnect) -->
+        <div id="res-stats" hidden>
+          <form class="bar" id="st-form" novalidate>
+            <label class="st-date">Prélevé du <input type="date" id="st-du"></label>
+            <label class="st-date">au <input type="date" id="st-au"></label>
+            <select id="st-analyse" aria-label="Type d’analyse"></select>
+            <select id="st-medecin" aria-label="Médecin"></select>
+            <button type="submit" class="btn primary sm">Appliquer</button>
+            <button type="button" class="btn sm" id="st-reset">Réinitialiser</button>
+            <button type="button" class="btn sm" id="st-csv">Exporter CSV</button>
+          </form>
+          <div class="err" id="st-err" role="alert"></div>
+
+          <div class="stats">
+            <div class="stat"><small>Résultats au total</small><div id="st-total">—</div></div>
+            <div class="stat"><small>Délai moyen de validation</small><div class="stat-money" id="st-delai">—</div><span class="muted" id="st-delai-note"></span></div>
+            <div class="stat k"><small>Résultats hors norme</small><div class="stat-money" id="st-anormal">—</div><span class="muted" id="st-anormal-note"></span></div>
+          </div>
+
+          <div class="dash-grid">
+            <article class="dash-card"><h3>Répartition des étapes</h3><p class="muted">Brouillons, validés, publiés</p><div id="st-statuts"></div></article>
+            <article class="dash-card"><h3>Résultats par mois</h3><p class="muted">Selon la date du prélèvement</p><div id="st-mois"></div></article>
+            <article class="dash-card"><h3>État des valeurs mesurées</h3><p class="muted">Normales, hors norme, critiques</p><div id="st-valeurs"></div></article>
+            <article class="dash-card"><h3>Paramètres souvent hors norme</h3><p class="muted">Nombre de mesures hors de la référence</p><div id="st-parametres"></div></article>
+            <article class="dash-card"><h3>Charge par médecin</h3><p class="muted">Résultats validés</p><div id="st-medecins"></div></article>
+          </div>
+
+          <div class="dash-grid duo">
+            <article class="dash-card"><h3>Valeurs critiques à confirmer</h3><p class="muted">Publication bloquée avant la confirmation</p><ul class="lignes" data-liste="critiques"></ul></article>
+            <article class="dash-card"><h3>Patients à suivre</h3><p class="muted">Tendance projetée à 90 jours : indicative, sans valeur de diagnostic</p><ul class="lignes" data-liste="suivre"></ul></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           VIEW 9 : PAIEMENTS DES RÉSULTATS
+           ======================================================== -->
+      <section class="view" id="panel-payments" role="tabpanel" aria-labelledby="tab-btn-payments">
+        <div class="hero">
+          <div>
+            <div class="date">FRAIS D’ANALYSES EN DINARS</div>
+            <h1>Paiements</h1>
+            <p class="sub">Suivez les frais des résultats publiés et relancez les patients (une fois par 24 h).</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat o"><small>Encaissé (démonstration)</small><div class="stat-money" id="p-paid">—</div><span class="muted" id="p-paid-note"></span></div>
+          <div class="stat w"><small>À encaisser</small><div class="stat-money" id="p-due">—</div><span class="muted" id="p-due-note"></span></div>
+          <div class="stat"><small>À facturer</small><div class="stat-money" id="p-next">—</div><span class="muted" id="p-next-note"></span></div>
+          <div class="stat"><small>Taux de recouvrement</small><div class="stat-money" id="p-rate">—</div><span class="muted" id="p-avg"></span></div>
+        </div>
+
+        <div class="dash-grid pay-charts">
+          <article class="dash-card"><h3>Répartition des frais</h3><p class="muted">Encaissés, à encaisser et à facturer</p><div id="p-split"></div></article>
+          <article class="dash-card"><h3>Encaissements par mois</h3><p class="muted">En dinars, selon la date du paiement</p><div id="p-months"></div></article>
+        </div>
+
+        <div class="bar">
+          <input id="pq" placeholder="Rechercher (patient, e-mail, résultat)…" aria-label="Rechercher un paiement" maxlength="150">
+          <select id="pst" aria-label="Filtrer par paiement">
+            <option value="">Tous</option>
+            <option value="impaye">À encaisser</option>
+            <option value="paye">Payés</option>
+            <option value="facturer">À facturer (non publiés)</option>
+          </select>
+          <button type="button" class="btn sm" id="p-remind-all">Relancer tous les impayés</button>
+          <button type="button" class="btn sm" id="p-csv">Exporter CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Patient</th>
+                <th scope="col">Résultat</th>
+                <th scope="col">Montant</th>
+                <th scope="col">Paiement</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows-payments"></tbody>
+          </table>
+          <div class="empty" id="empty-payments">Aucun paiement ne correspond.</div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -782,7 +1025,147 @@
     </div>
   </div>
 
+  <!-- ========== MODAL : DOSSIER COMPLET D'UN PATIENT (admin-dossier.js) ========== -->
+  <div class="modal-backdrop" id="dossier-modal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="do-title">
+      <div class="modal-head">
+        <h3 id="do-title">Dossier patient</h3>
+        <button type="button" class="modal-close" id="do-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="do-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn sm" id="do-remind">Relancer les impayés</button>
+        <button type="button" class="btn sm" id="do-csv">Exporter CSV</button>
+        <button type="button" class="btn primary sm" id="do-ok">Fermer</button>
+      </div>
+    </div>
+  </div>
+  <!-- ========== MODAL : SAISIR / CORRIGER UN RÉSULTAT ========== -->
+  <div class="modal-backdrop" id="result-modal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="fr-title">
+      <div class="modal-head">
+        <h3 id="fr-title">Nouveau résultat</h3>
+        <button type="button" class="modal-close" id="fr-close" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="result-form" novalidate>
+        <p id="fr-note" class="res-meta"></p>
+        <div id="fr-source-wrap">
+          <label for="fr-source">Analyse *</label>
+          <select id="fr-source"></select>
+        </div>
+        <label for="fr-lab">Laboratoire *</label>
+        <select id="fr-lab"></select>
+        <div class="modal-grid" id="fr-new" hidden>
+          <div><label for="fr-patient">Patient *</label><select id="fr-patient"></select></div>
+          <div><label for="fr-date">Date du prélèvement *</label><input type="date" id="fr-date"></div>
+        </div>
+        <label for="fr-title-input">Titre *</label>
+        <input id="fr-title-input" maxlength="120" required>
+        <div class="modal-grid">
+          <div>
+            <div class="fr-report-tete"><label for="fr-doctor">Médecin responsable *</label><button type="button" class="act edit" data-add-doctor>+ Médecin</button></div>
+            <select id="fr-doctor" required></select>
+          </div>
+          <div>
+            <label for="fr-amount">Frais en dinars (DT) *</label>
+            <input id="fr-amount" inputmode="decimal" placeholder="ex : 12,50" required>
+          </div>
+        </div>
+        <div id="fr-values-wrap">
+          <h4>Valeurs mesurées</h4>
+          <div id="fr-values"></div>
+          <button type="button" class="act edit" id="fr-add">Ajouter une valeur</button>
+        </div>
+        <div class="fr-report-tete"><label for="fr-report">Compte rendu *</label><button type="button" class="act edit" id="fr-generate">Rédiger à partir des valeurs</button></div>
+        <textarea id="fr-report" maxlength="5000" required></textarea>
+        <div class="err" id="fr-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn sm" id="fr-cancel">Annuler</button>
+          <button type="submit" class="btn sm" id="fr-save">Enregistrer</button>
+          <button type="submit" class="btn primary sm" id="fr-save-valid" value="valider">Enregistrer et valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : AJOUTER UN MÉDECIN (admin-medecins.js) ========== -->
+  <div class="modal-backdrop" id="doctor-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dc-title">
+      <div class="modal-head">
+        <h3 id="dc-title">Ajouter un médecin</h3>
+        <button type="button" class="modal-close" data-close-modal="doctor-modal" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="doctor-form" novalidate>
+        <label for="dc-name">Nom complet *</label>
+        <input id="dc-name" maxlength="100" placeholder="Dr Prénom Nom" autocomplete="off">
+        <label for="dc-spec">Spécialité (facultatif)</label>
+        <input id="dc-spec" maxlength="100" placeholder="Biologiste" autocomplete="off">
+        <div class="err" id="dc-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn sm" data-close-modal="doctor-modal">Annuler</button>
+          <button type="submit" class="btn primary sm" id="dc-save">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : DÉTAIL D'UN RÉSULTAT ========== -->
+  <div class="modal-backdrop" id="result-detail-modal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="rd-title">
+      <div class="modal-head">
+        <h3 id="rd-title">Résultat</h3>
+        <button type="button" class="modal-close" id="rd-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="rd-body"></div>
+      <div class="modal-actions">
+        <div class="acts" id="rd-actions"></div>
+        <button type="button" class="btn primary sm" id="rd-ok">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : PAIEMENT (seul le prix est modifiable) ========== -->
+  <div class="modal-backdrop" id="pay-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+      <div class="modal-head">
+        <h3 id="pm-title">Paiement</h3>
+        <button type="button" class="modal-close" id="pm-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="pm-body"></div>
+      <form id="pm-form" novalidate>
+        <label for="pm-amount">Prix en dinars (DT)</label>
+        <input id="pm-amount" inputmode="decimal" maxlength="8" autocomplete="off">
+        <p class="res-meta" id="pm-note"></p>
+        <div class="err" id="pm-err" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn sm" id="pm-cancel">Fermer</button>
+          <button type="submit" class="btn primary sm" id="pm-save">Enregistrer le prix</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL : CONFIRMATION (Résultats et Paiements) ========== -->
+  <div class="modal-backdrop" id="ask-modal" hidden>
+    <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text">
+      <div class="modal-head"><h3 id="ask-title">Confirmer</h3></div>
+      <p class="res-text" id="ask-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn sm" id="ask-no">Annuler</button>
+        <button type="button" class="btn primary sm" id="ask-yes">Confirmer</button>
+      </div>
+    </div>
+  </div>
+  <div class="res-toasts" id="res-toasts" role="status" aria-live="polite"></div>
+
+
   <script src="/assets/js/lc-transitions.js"></script>
   <script src="/assets/admin/admin.js"></script>
+  <script src="/assets/admin/admin-resultats.js"></script>
+  <script src="/assets/admin/admin-statistiques.js"></script>
+  <script src="/assets/admin/admin-circuit.js"></script>
+  <script src="/assets/admin/admin-synthese.js"></script>
+  <script src="/assets/admin/admin-dossier.js"></script>
+  <script src="/assets/admin/admin-medecins.js"></script>
 </body>
 </html>
