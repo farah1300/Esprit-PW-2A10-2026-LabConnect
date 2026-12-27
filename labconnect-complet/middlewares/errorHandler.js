@@ -18,6 +18,9 @@ function apiNotFoundHandler(req, res) {
 }
 
 function errorHandler(err, req, res, _next) {
+  if (err && err.publicMessage && req.path.startsWith('/api/')) {
+    return res.status(err.status || 400).json({ ok: false, error: err.publicMessage });
+  }
   console.error('[server]', err);
   if (req.path.startsWith('/api/')) {
     return res.status(500).json({ ok: false, error: 'Erreur interne du serveur.' });

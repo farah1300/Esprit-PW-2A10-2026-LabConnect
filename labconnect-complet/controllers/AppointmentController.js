@@ -180,6 +180,9 @@ async function updateAppointment(req, res) {
   if (existing.status === 'annulé' || existing.status === 'refusé') {
     return res.status(400).json({ ok: false, error: 'Un rendez-vous clôturé ne peut plus être modifié.' });
   }
+  if (existing.resultsCount) {
+    return res.status(409).json({ ok: false, error: 'Les résultats de ce rendez-vous sont déjà en cours : il ne peut plus être modifié.' });
+  }
 
   const body = req.body || {};
   const nextDate = body.date !== undefined ? parseDateOnly(body.date) : parseDateOnly(existing.date);

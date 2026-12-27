@@ -107,6 +107,15 @@ async function updateAppointment(req, res) {
     (time !== undefined && targetTime !== existing.time) ||
     (labId !== undefined && targetLabId !== existing.labId);
 
+  /* Un résultat est rattaché au rendez-vous : sa date, son laboratoire, ses analyses et son statut sont figés */
+  if (existing.resultsCount) {
+    const ids = Array.isArray(analyseIds) ? analyseIds.map(Number) : [];
+    const analysesChanged = ids.length > 0 && (ids.length !== existing.analyses.length || existing.analyses.some((a) => !ids.includes(a.id)));
+    if (scheduleChanged || analysesChanged || (status !== undefined && status !== existing.status)) {
+      return res.status(409).json({ ok: false, error: 'Ce rendez-vous a des résultats : son horaire, ses analyses et son statut ne peuvent plus changer.' });
+    }
+  }
+
   if (scheduleChanged) {
     if (targetDate.str < localDateStr()) {
       return res.status(400).json({ ok: false, error: 'Impossible de déplacer un rendez-vous dans le passé.' });
@@ -179,6 +188,9 @@ async function deleteAppointment(req, res) {
   if (!existing) return res.status(404).json({ ok: false, error: 'Introuvable' });
   if (!req.body || req.body.confirm !== 'SUPPRIMER') {
     return res.status(400).json({ ok: false, needsConfirm: true, error: 'Veuillez confirmer la suppression (confirm: "SUPPRIMER").' });
+  }
+  if (existing.resultsCount) {
+    return res.status(409).json({ ok: false, error: 'Ce rendez-vous a des résultats : supprimez-les d’abord (un résultat payé est conservé).' });
   }
   if (existing.ordonnance) {
     const p = path.join(ORD_UPLOADS_DIR, path.basename(existing.ordonnance));
@@ -530,7 +542,11 @@ async function deleteUser(req, res) {
   if (impact.upcoming > 0) {
     return res.status(409).json({ ok: false, error: 'Cet utilisateur a des rendez-vous à venir : désactivez le compte plutôt que de le supprimer.' });
   }
+  if (impact.results > 0) {
+    return res.status(409).json({ ok: false, error: 'Cet utilisateur a des résultats d’analyses : désactivez le compte pour conserver son dossier.' });
+  }
   await UserModel.deleteUser(id);
+  await AuthModel.audit(req.user.id, 'user_deleted', user.email, req.ip);
   res.json({ ok: true });
 }
 
