@@ -185,7 +185,7 @@ jQuery(function ($) {
         data: JSON.stringify({ email: email, password: password })
       }).done(function (res) {
         $('#login-ok').text('Connexion réussie, redirection...').slideDown();
-        var nextUrl = (res && res.redirect) || '/index.html#appointment';
+        var nextUrl = LC.safeNext() || (res && res.redirect) || '/index.html#appointment';
         if (window.LCTransition) window.LCTransition.navigate(nextUrl);
         else window.location.href = nextUrl;
       }).fail(function (xhr) {

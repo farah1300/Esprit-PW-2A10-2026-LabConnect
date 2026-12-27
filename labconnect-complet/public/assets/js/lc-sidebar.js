@@ -91,6 +91,7 @@
     var isBook = file === 'rendez-vous.html';
     var isAccount = file === 'compte.html' && hash !== '#profil';
     var isProfile = file === 'compte.html' && hash === '#profil';
+    var isResults = /^(resultats|suivi|paiement|evolution|carte)(\.html)?$/.test(file);
     var isTips = file === 'conseil.html';
 
     removeSidebar();
@@ -130,6 +131,8 @@
         '<i class="fa fa-calendar-check-o" aria-hidden="true"></i><span>Mes rendez-vous</span>' +
         (unread > 0 ? '<span class="lc-sidebar-badge alert-pill" id="lc-sb-notif">' + unread + '</span>' : '') +
       '</a>' +
+      '<a href="/resultats.html" class="lc-sidebar-link' + (isResults ? ' active' : '') + '"' + (isResults ? ' aria-current="page"' : '') + '>' +
+        '<i class="fa fa-file-text-o" aria-hidden="true"></i><span>Mes résultats</span></a>' +
       '<a href="/compte.html#profil" class="lc-sidebar-link' + (isProfile ? ' active' : '') + '"' + (isProfile ? ' aria-current="page"' : '') + ' id="lc-sb-profile">' +
         '<i class="fa fa-user-o" aria-hidden="true"></i><span>Mon profil</span></a>' +
       '<a href="/rendez-vous.html" class="lc-sidebar-link lc-sidebar-cta' + (isBook ? ' active' : '') + '"' + (isBook ? ' aria-current="page"' : '') + '>' +

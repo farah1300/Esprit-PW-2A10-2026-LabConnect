@@ -81,7 +81,8 @@
         return '<li class="notif' + (n.read ? '' : ' unread') + '"><div>' +
           (!n.read ? '<span class="tag" style="margin-bottom:4px">Nouveau</span>' : '') +
           '<p>' + esc(n.message) + '</p>' +
-          '<small>' + esc(n.labo) + ' · ' + esc(LC.fmtDate(n.date)) + (n.time ? ' à ' + esc(n.time) : '') + ' · <a href="#" data-nrdv="' + n.rdvId + '">Voir le rendez-vous</a></small></div>' +
+          '<small>' + esc(n.labo) + ' · ' + esc(LC.fmtDate(n.date)) + (n.time ? ' à ' + esc(n.time) : '') + ' · ' +
+          (n.resultId ? '<a href="resultats.html?id=' + n.resultId + '">Voir le résultat</a>' : '<a href="#" data-nrdv="' + n.rdvId + '">Voir le rendez-vous</a>') + '</small></div>' +
           (!n.read ? '<button type="button" class="btn btn-ghost btn-sm" data-nread="' + n.id + '">Marquer comme lu</button>' : '') + '</li>';
       }).join('');
     }).catch(function () {});
