@@ -7,6 +7,12 @@ const { DAY_ORDER, localDateStr, isHHMM, toMin, emptyHours } = require('./domain
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+/* Erreur métier affichable : le gestionnaire d'erreurs la renvoie telle quelle au navigateur */
+const httpError = (status, message) => Object.assign(new Error(message), { status, publicMessage: message });
+
+/* Identifiant reçu dans l'URL ou le corps : entier positif, sinon 0 */
+const toId = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : 0; };
+
 const normText = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function appBaseUrl(req) {
@@ -37,7 +43,7 @@ function enrichPatientAppt(a) {
   return {
     ...a,
     ordonnanceUrl: a.ordonnance ? `/api/appointments/${a.id}/ordonnance` : null,
-    canEdit: active && a.date >= today,
+    canEdit: active && a.date >= today && !a.resultsCount,
     /* Le patient ne peut annuler que si le rendez-vous est encore "en attente" */
     canCancel: a.status === 'en attente'
   };
@@ -45,6 +51,8 @@ function enrichPatientAppt(a) {
 
 module.exports = {
   wrap,
+  httpError,
+  toId,
   normText,
   appBaseUrl,
   validateLabHours,
