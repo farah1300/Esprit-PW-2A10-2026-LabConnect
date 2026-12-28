@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Image de laboratoire par défaut">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EAF3FD"/>
+      <stop offset="1" stop-color="#d6e9fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="540" cy="70" r="120" fill="#ffffff" opacity=".45"/>
+  <circle cx="80" cy="350" r="150" fill="#ffffff" opacity=".35"/>
+  <g fill="none" stroke="#4A1E56" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" transform="translate(250 110)">
+    <path d="M45 10h50M55 10v70L25 155a25 25 0 0 0 22 37h46a25 25 0 0 0 22-37L85 80V10"/>
+    <path d="M40 120h60" opacity=".55"/>
+    <circle cx="70" cy="145" r="6" fill="#4A1E56" stroke="none"/>
+    <circle cx="55" cy="165" r="4" fill="#4A1E56" stroke="none"/>
+  </g>
+  <text x="320" y="330" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="24" font-weight="600" fill="#4A1E56">LabConnect</text>
+  <text x="320" y="356" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#6b3a7a">Photo du laboratoire à venir</text>
+</svg>
